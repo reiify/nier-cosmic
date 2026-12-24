@@ -157,6 +157,10 @@ FocusScope {
     }
     function afterPick() { if (side) { rest(); toWindow() } else Session.hide() }
     Connections {
+        target: DockModel
+        function onStarted() { if (root.shown && DockModel.output === root.output) root.claimUntil = Date.now() + 8000 }
+    }
+    Connections {
         target: Clips
         function onPicked() { if (root.shown && Session.current() === root) root.afterPick() }
     }

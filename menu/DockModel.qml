@@ -69,8 +69,11 @@ QtObject {
         store(l)
     }
 
+    property string output: ""           // the monitor whose dock is used
+    signal started()                      // beside the menu the new window goes into the frame there
     function start(item) {
         if (!item.entry) return
+        started()
         var c = item.entry.command
         Quickshell.execDetached({ command: Panes.host(item.entry.runInTerminal ? ["cosmic-term", "--"].concat(c) : c),
                                   workingDirectory: item.entry.workingDirectory || Panes.home })

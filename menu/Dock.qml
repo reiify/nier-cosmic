@@ -4,7 +4,7 @@ import QtQuick
 
 // The dock of one monitor, after the help line at the bottom of the game's menus: a light plate with a double bar on
 // the left, plates for the apps and, on the right, what the one under the pointer is. It gives way to windows that
-// reach it (move the pointer to the bottom edge) and to the menu, which has its own list of windows.
+// reach it and to the menu beside them, until the pointer touches the bottom edge. Under the menu over everything it stays away.
 PanelWindow {
     id: dock
     WlrLayershell.layer: WlrLayer.Top
@@ -23,6 +23,7 @@ PanelWindow {
     readonly property bool wordy: plates * 50 + 18 + 198 + 42 <= space
     readonly property real gap: wordy ? 8 : Math.max(2, Math.min(8, (space - 60 - plates * 42) / (plates + 1)))
     readonly property bool menuUp: Session.covers(output)
+    readonly property bool barred: menuUp && !Registry.side && !Registry.pinned       // the menu is over everything
     readonly property bool covered: {
         if (!screen) return false
         var x0 = (screen.width - plate.width) / 2, x1 = x0 + plate.width, y0 = screen.height - plate.height - 14
@@ -30,11 +31,17 @@ PanelWindow {
     }
     readonly property bool wanted: over.hovered || list.item !== null || Session.peeking
     property bool out: true
-    readonly property bool should: !menuUp && (!covered || wanted)
+    readonly property bool should: !barred && (wanted || !menuUp && !covered)
     onShouldChanged: should ? (leave.stop(), out = true) : leave.restart()
-    Timer { id: leave; interval: dock.menuUp ? 0 : 450; onTriggered: dock.out = dock.should }
+    Timer { id: leave; interval: dock.barred ? 0 : 450; onTriggered: dock.out = dock.should }
 
     SystemClock { id: clock; precision: SystemClock.Minutes; enabled: dock.out }
+
+    // a pinned menu cannot be closed: there the button moves the keyboard to it and back
+    function menu() {
+        var v = Session.views.find(x => x.menu.output === output)
+        if (!Session.shown) Session.open(); else if (!Registry.pinned) Session.hide(); else if (v) v.menu.switchFocus()
+    }
 
     property var hoverItem: null
     property string hoverText: ""
@@ -57,7 +64,7 @@ PanelWindow {
         HoverHandler { id: over; onHoveredChanged: if (!hovered) closeList.restart(); else closeList.stop() }
         Timer { id: closeList; interval: 500; onTriggered: list.item = null }
 
-        Item { id: edge; anchors { left: parent.left; right: parent.right; bottom: parent.bottom } height: dock.menuUp ? 0 : 3 }
+        Item { id: edge; anchors { left: parent.left; right: parent.right; bottom: parent.bottom } height: dock.barred ? 0 : 3 }
         Item { id: plateHit; x: plate.x; y: plate.y; width: dock.out ? plate.width : 0; height: dock.out ? parent.height - plate.y : 0 }
         Item { id: listHit; x: list.x; y: list.y; width: list.item ? list.width : 0; height: list.item ? list.height + 12 : 0 }
 
@@ -80,7 +87,7 @@ PanelWindow {
                 id: row
                 x: 28; y: 9
                 spacing: dock.gap
-                DockItem { id: first; glyph: "\uf0c9"; count: Notices.missed.length; active: Session.shown; onClicked: Session.shown ? Session.hide() : Session.open(); onHoveredChanged: dock.under(first, "Menu", null) }
+                DockItem { id: first; glyph: "\uf0c9"; count: Notices.missed.length; active: Session.shown; onClicked: dock.menu(); onHoveredChanged: dock.under(first, "Menu", null) }
                 Rectangle { width: 1; height: 42; color: Theme.inkSoft; opacity: 0.6 }
                 Repeater {
                     model: DockModel.items
@@ -92,7 +99,7 @@ PanelWindow {
                         count: wins.length
                         active: wins.some(w => w.activated)
                         asleep: wins.length > 0 && wins.every(w => w.minimized)
-                        onHoveredChanged: dock.under(it, "", modelData)
+                        onHoveredChanged: { dock.under(it, "", modelData); if (hovered) DockModel.output = dock.output }
                         onClicked: { list.item = null; DockModel.click(modelData) }
                         onMiddleClicked: { list.item = null; DockModel.start(modelData) }
                         onRightClicked: { list.at = it.mapToItem(all, it.width / 2, 0).x; list.item = list.item && list.item.key === modelData.key ? null : modelData }

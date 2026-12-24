@@ -26,7 +26,7 @@ with one command.
 - **Nine languages.** English, Russian, Japanese, Korean, Chinese (simplified and traditional), Spanish, Italian and German;
   the system's, or one you pick. In Japanese the tabs stay English, as in the game.
 - **Dock.** Kept and open apps, a list of windows on right click, all icons in the game's one warm tone. It gives way to
-  windows and comes back when the pointer reaches the bottom edge.
+  windows and to the menu beside them, and comes back when the pointer reaches the bottom edge.
 - **Notifications.** Cards like the game's message windows instead of COSMIC's, with the buttons the programs offer, and a
   list of the missed ones in the menu under Communication.
 - **Clipboard history.** <kbd>Super</kbd>+<kbd>V</kbd> lists the last 50 things you copied: text, files, pictures. Pick one and
