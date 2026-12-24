@@ -4,6 +4,7 @@
 #   all on|off               the menu on every monitor, or only on one
 #   side on|off              the menu beside the windows instead of over them
 #   dock on|off|show         the NieR dock instead of COSMIC's; show: bring it out over the windows for a moment
+#   panel on|off             COSMIC's top panel; without it there are no tray icons and no applets
 #   notify on|off            NieR cards for notifications instead of COSMIC's, and a list of them in the menu
 #   lang <code>|system       language: en ru ja ko zh-Hans zh-Hant es it de, or that of the system
 #   pin on [monitor] | off   always on screen beside the windows, cannot be closed
@@ -39,7 +40,7 @@ settle() {
     systemctl --user -q disable --now $UNIT; rm -f "$HOME/.config/systemd/user/$UNIT"; systemctl --user daemon-reload
   fi
 }
-usage() { sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
+usage() { sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
 give_back() { python3 -I "$CFG/scripts/notify.py" restore; }                    # the notifications, to COSMIC
 onoff() { case "$1" in on|off) ;; *) usage ;; esac; }
 
@@ -54,6 +55,7 @@ case "${1:-toggle}" in
   close) running && answer close; exit 0 ;;
   status) if running; then call state; else echo "not running"; fi ;;
   dock) if [ "$2" = show ]; then running && answer peek; exit; fi; onoff "$2"; running || start; answer dock "$2" && python3 "$CFG/cosmic_dock.py" "$([ "$2" = on ] && echo off || echo on)" && settle ;;
+  panel) onoff "$2"; python3 "$CFG/cosmic_dock.py" panel "$2" ;;
   notify) onoff "$2"; running || start
           if [ "$2" = on ]; then answer notify on || exit 1
           else answer notify off || sed -i 's/"notify":true/"notify":false/' "$B/data/menu.json"; give_back; fi      # also when the menu cannot run

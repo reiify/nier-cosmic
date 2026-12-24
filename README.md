@@ -71,6 +71,7 @@ toggle | open | close | go "Tab/Name" | status | quit
 all on|off               the menu on every monitor, or only on one
 side on|off              the menu beside the windows instead of over them
 dock on|off|show         the NieR dock instead of COSMIC's
+panel on|off             COSMIC's top panel
 notify on|off            NieR cards for notifications instead of COSMIC's
 lang <code>|system       en ru ja ko zh-Hans zh-Hant es it de, or the system's language
 pin on [monitor] | off   always on screen beside the windows, cannot be closed
@@ -82,7 +83,7 @@ pin on [monitor] | off   always on screen beside the windows, cannot be closed
 ./uninstall.sh
 ```
 
-This gives COSMIC its dock, notifications, launcher and shortcuts back, and the look it had if you want. Your tasks and settings stay in
+This gives COSMIC its dock, top panel, notifications, launcher and shortcuts back, and the look it had if you want. Your tasks and settings stay in
 `~/.local/share/nier-cosmic/data`.
 
 ## Good to know
@@ -92,6 +93,8 @@ This gives COSMIC its dock, notifications, launcher and shortcuts back, and the 
   Among system packages only `apt` is supported.
 - Only maximized windows fill the frame; COSMIC does not let other programs place windows freely.
 - That maximized windows follow the frame relies on how COSMIC 1.12 behaves. A COSMIC update may change it.
+- `nier-menu panel off` takes COSMIC's top panel away, also from Configuration, Panel & Dock. With it go the tray icons, the
+  keyboard layout and camera indicators, and every applet, also those that a shortcut opens. The installer does not offer it.
 - With the NieR notifications COSMIC's panel restarts once when they are turned on or off and at every login: COSMIC's own
   service has to let go of them first. The bell in the panel stays empty meanwhile. The list is kept in memory only and is
   gone after a restart of the menu. "Do not disturb" is the same switch as COSMIC's. If the menu does not run, nobody shows

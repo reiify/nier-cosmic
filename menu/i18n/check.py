@@ -20,7 +20,7 @@ add("line under a tab's title, capitals", [un(x) for x in re.findall(r"subtitle:
 add("second line under a tab's title", [un(x) for x in re.findall(r"purpose: " + Q, pages + nier)])
 add("entries of the list on the left, at most about 22 letters", [un(x) for x in re.findall(r"name: " + Q, pages)] + ["Overview"])
 add("description of an entry, one line at the bottom, at most about 50 letters", [un(x) for x in re.findall(r"desc: " + Q, pages + nier)])
-add("buttons, at most about 40 letters", [un(x) for x in re.findall(r"(?:label: |quiet\(|page\(|hold\(|sure\()" + Q, panes)] + [un(x) for x in re.findall(r"act\(" + Q, nier)] + ["Use the COSMIC Dock", "Use the NieR Dock", "Do Not Disturb", "Show New Ones Again"])
+add("buttons, at most about 40 letters", [un(x) for x in re.findall(r"(?:label: |quiet\(|page\(|hold\(|sure\()" + Q, panes)] + [un(x) for x in re.findall(r"act\(" + Q, nier)] + ["Use the COSMIC Dock", "Use the NieR Dock", "Do Not Disturb", "Show New Ones Again", "Hide the Top Panel", "Show the Top Panel"])
 add("placeholder of a text field", [un(x) for x in re.findall(r"placeholder: " + Q, panes)])
 code = "".join(f.read_text(encoding="utf-8") for f in sorted(menu.glob("*.qml")))
 add("interface", [un(x) for x in re.findall(r"Tr\.t\(" + Q + r"\)", code)] + re.findall(r'\["[^"]*", "([A-Z]+)"\]', nier) + ["WINDOW", "CLOSE", "Menu", "Workspaces"])

@@ -20,6 +20,17 @@ QtObject {
     property bool notify: false           // NieR cards for notifications instead of COSMIC's (nier-menu notify on|off)
     property var dockApps: []             // desktop entry ids kept in the dock
 
+    // COSMIC's own top panel (nier-menu panel on|off). Its list is the truth: the panel can also be switched in COSMIC's settings
+    property bool panel: true
+    property var panels: FileView {
+        path: Quickshell.env("HOME") + "/.config/cosmic/com.system76.CosmicPanel/v1/entries"
+        blockLoading: true
+        printErrors: false
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: root.panel = text().indexOf("\"Panel\"") >= 0
+    }
+
     // the file is watched: an edit made outside the shell is picked up (instead of being overwritten by the
     // next save from memory)
     property var store: FileView {
