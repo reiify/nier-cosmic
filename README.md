@@ -32,6 +32,7 @@ with one command.
 - **Clipboard history.** <kbd>Super</kbd>+<kbd>V</kbd> lists the last 50 things you copied: text, files, pictures. Pick one and
   it is in the clipboard again.
 - **Theme.** Colours, fonts, terminal colours and a wallpaper for COSMIC itself. Your current look is saved first.
+- **Login screen.** If you want it, in place of COSMIC's: see [below](#login-screen).
 
 ## Requirements
 
@@ -53,7 +54,7 @@ cd nier-cosmic
 ```
 
 It asks before each part: dock, notifications, clipboard history, shortcuts, theme. `./install.sh --all` takes everything without asking,
-`./install.sh --help` lists the rest. It never needs your password. Run it again to update.
+`./install.sh --help` lists the rest. It never needs your password; only the [login screen](#login-screen) does. Run it again to update.
 
 ## Use
 
@@ -83,6 +84,28 @@ clip [on|off]            open the clipboard history; keep one or not
 lang <code>|system       en ru ja ko zh-Hans zh-Hant es it de, or the system's language
 pin on [monitor] | off   always on screen beside the windows, cannot be closed
 ```
+
+## Login screen
+
+![The login screen](docs/screenshots/login.png)
+
+It takes the place of `cosmic-greeter` when the computer starts. It is for the whole computer and not only for you, so it is
+installed on its own and needs your password:
+
+```sh
+login/try.sh                # shows it in a window; the password there is "nier", nobody is logged in
+sudo login/install.sh       # after ./install.sh; appears after the next restart
+```
+
+<kbd>↑</kbd> <kbd>↓</kbd> pick the user, <kbd>F2</kbd> the session, <kbd>F8</kbd> brings up COSMIC's own login screen. That one also
+comes up by itself if this one breaks or does not appear within 15 seconds. Users, sessions, the check of the password (greetd and
+PAM) and the user's keyboard layouts are the same as with COSMIC's.
+
+- After an update of this project run `sudo login/install.sh` again.
+- The on-screen keyboard, the screen reader and the magnifier are only in COSMIC's own: press <kbd>F8</kbd>.
+- The lock screen stays COSMIC's; with the theme it has the same colours.
+- No file of COSMIC is changed. `sudo /usr/local/lib/nier-login/remove.sh` takes it off again; `./uninstall.sh` does not.
+- If something goes wrong: <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>F3</kbd> opens a text login, where the same command works.
 
 ## Uninstall
 

@@ -6,6 +6,7 @@ import QtQuick
 Row {
     id: root
     property real room: 0
+    property bool live: true              // the signs can be clicked; the login screen only shows them, and has the layout elsewhere
     signal go(string key)
     readonly property var signs: {
         var s = []
@@ -17,7 +18,8 @@ Row {
         if (Status.camera.length > 0) s.push({ sign: Status.cameraSign, text: "", key: "System/Microphone", red: true })
         return s
     }
-    readonly property int plain: (Status.layout !== "" ? 57 : 0) + 34 * ((Status.net !== null ? 1 : 0) + (Status.volume !== null ? 1 : 0) + (Status.battery !== null ? 1 : 0) + (Tray.count > 0 ? 1 : 0)
+    readonly property bool keyed: live && Status.layout !== ""
+    readonly property int plain: (keyed ? 57 : 0) + 34 * ((Status.net !== null ? 1 : 0) + (Status.volume !== null ? 1 : 0) + (Status.battery !== null ? 1 : 0) + (Tray.count > 0 ? 1 : 0)
                                                                          + (Status.mic.length > 0 ? 1 : 0) + (Status.camera.length > 0 ? 1 : 0))
     readonly property bool brief: room < plain + 65 + (Tray.count > 0 ? 14 : 0)
     readonly property bool tight: room < plain
@@ -25,8 +27,8 @@ Row {
     spacing: 13
     height: 28
 
-    LayoutKey { anchors.verticalCenter: parent.verticalCenter }
-    Rectangle { visible: Status.layout !== "" && root.signs.length > 0; anchors.verticalCenter: parent.verticalCenter; width: 1; height: 16; color: Theme.inkSoft; opacity: 0.6 }
+    LayoutKey { visible: root.keyed; anchors.verticalCenter: parent.verticalCenter }
+    Rectangle { visible: root.keyed && root.signs.length > 0; anchors.verticalCenter: parent.verticalCenter; width: 1; height: 16; color: Theme.inkSoft; opacity: 0.6 }
     Repeater {
         model: root.signs
         Item {
@@ -60,6 +62,7 @@ Row {
             MouseArea {
                 id: hit
                 anchors.fill: parent
+                enabled: root.live
                 anchors.leftMargin: -5; anchors.rightMargin: -5
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor

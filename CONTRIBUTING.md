@@ -15,6 +15,9 @@ To try a change: edit the files in `menu/`, run `menu/install.sh`; the running m
 - `menu/scripts/notify.py` is the notification service and `tray.py` the one for tray icons, both on `bus.py`, which speaks D-Bus
   in plain Python. Try changes to them on a bus of its own
   (`dbus-run-session`), not on the desktop you work on.
+- `menu/greeter.qml` is the login screen; `menu/scripts/greet.py` talks to greetd for it, and `login/screen` starts it and falls back to
+  COSMIC's own. `login/try.sh` shows it in a window with a stand-in for greetd (`login/greetd.py`): never try a change on the real
+  login first.
 - Programs are started through `Panes.host(...)`, so that they do not inherit the environment Quickshell needs.
 - An entry or button that needs a program which may be missing gets `need`.
 - Texts are English in the source and go through `Tr.t("...")`, or `Tr.row(...)` when a script prints them. `menu/i18n/check.py`

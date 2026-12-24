@@ -63,4 +63,6 @@ if [ $CLIP = 1 ] || { [ $ASK = 1 ] && ask "Keep a history of what you copy, in m
 if [ $KEY = 1 ] || { [ $ASK = 1 ] && ask "Open the menu with Super+N?"; }; then python3 "$M/shortcut.py" add || true; fi
 if [ $LAUNCHER = 1 ] || { [ $ASK = 1 ] && ask "Open it with Super instead of COSMIC's launcher?"; }; then python3 "$M/launcher.py" on || true; fi
 if [ $THEME = 1 ] || { [ $ASK = 1 ] && ask "Give COSMIC the NieR colours, fonts and wallpaper? (light; the current look is saved first)"; }; then say "theme"; "$SRC/theme/apply.sh"; fi
+if [ -d /usr/local/lib/nier-login ]; then say "the login screen is updated on its own: sudo $SRC/login/install.sh"
+elif [ $ASK = 1 ]; then say "there is a login screen too, for the whole computer. To look at it: $SRC/login/try.sh   to install it: sudo $SRC/login/install.sh"; fi
 say "done. Open \"NieR Menu\" from the applications, or run $M/nier-menu"

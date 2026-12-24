@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- A login screen in the same style, in place of COSMIC's: `sudo login/install.sh`, on its own because it is for the whole
+  computer. Users, session, keyboard layout, restart and shut down; COSMIC's own login screen comes up with F8 and whenever this
+  one fails. `login/try.sh` shows it in a window first
+
 ## 0.4.0 - 2026-12-24
 
 - Status line in the menu, beside the clock: keyboard layout (a click switches it), network, volume (the wheel changes it),

@@ -23,7 +23,7 @@ QtObject {
         printErrors: false
         watchChanges: true
         onFileChanged: reload()
-        onLoaded: { var m = /\blayout: "([^"]*)"/.exec(text()); root.layouts = m ? m[1].split(",").filter(l => l !== "") : [] }
+        onLoaded: { var m = /\blayout:\s*"([^"]*)"/.exec(text()); root.layouts = m ? m[1].split(",").filter(l => l !== "") : [] }
     }
     // two letters; nothing to show with a single layout. The same letters twice (us, us dvorak) get a number
     readonly property var names: {
@@ -48,8 +48,9 @@ QtObject {
                                                      "zh-Hans": "M月d日 ddd", "zh-Hant": "M月d日 ddd" })[Tr.lang] || "ddd, d MMMM")
     }
 
+    property bool wanted: Session.shown || Registry.dock
     property var proc: Process {
-        running: Session.shown || Registry.dock
+        running: root.wanted
         command: ["sh", Quickshell.shellPath("scripts/host.sh"), "python3", "-I", Quickshell.shellPath("scripts/status.py"), "watch"]
         stdinEnabled: true
         stdout: SplitParser {
@@ -61,7 +62,7 @@ QtObject {
                 if (JSON.stringify(d.camera) !== JSON.stringify(root.camera)) root.camera = d.camera
             }
         }
-        onExited: if (Session.shown || Registry.dock) again.start()
+        onExited: if (root.wanted) again.start()
     }
-    property var again: Timer { interval: 3000; onTriggered: root.proc.running = Qt.binding(() => Session.shown || Registry.dock) }
+    property var again: Timer { interval: 3000; onTriggered: root.proc.running = Qt.binding(() => root.wanted) }
 }

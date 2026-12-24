@@ -1,0 +1,4 @@
+#!/bin/sh
+# What greetd starts instead of cosmic-greeter-start: COSMIC's compositor with the NieR login screen in it.
+rm -rf /run/cosmic-greeter/cosmic/com.system76.CosmicSettingsDaemon/v1/* >/dev/null 2>&1
+exec cosmic-comp "$(dirname "$(readlink -f "$0")")/screen" >/dev/null 2>&1

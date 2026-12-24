@@ -9,11 +9,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: shell scripts parse
         run: |
-          for f in install.sh uninstall.sh packaging/build.sh menu/install.sh menu/remove.sh menu/nier-menu menu/scripts/*.sh; do sh -n "$f"; done
+          for f in install.sh uninstall.sh packaging/build.sh menu/install.sh menu/remove.sh menu/nier-menu menu/scripts/*.sh login/start login/screen login/*.sh; do sh -n "$f"; done
           for f in theme/*.sh packaging/bundle.sh; do bash -n "$f"; done
       - name: shellcheck, errors only
-        run: shellcheck -S error install.sh uninstall.sh packaging/*.sh menu/install.sh menu/remove.sh menu/nier-menu menu/scripts/*.sh theme/*.sh
+        run: shellcheck -S error install.sh uninstall.sh packaging/*.sh menu/install.sh menu/remove.sh menu/nier-menu menu/scripts/*.sh login/start login/screen login/*.sh theme/*.sh
       - name: translations are complete
         run: python3 menu/i18n/check.py
       - name: python compiles
-        run: python3 -m py_compile menu/*.py menu/scripts/*.py menu/i18n/*.py theme/*.py
+        run: python3 -m py_compile menu/*.py menu/scripts/*.py menu/i18n/*.py login/*.py theme/*.py

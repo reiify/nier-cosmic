@@ -1,0 +1,29 @@
+#!/bin/sh
+# Inside the compositor, as the user cosmic-greeter: the NieR login screen. If it does not come up within 15 seconds, breaks,
+# or somebody asks for it with F8, COSMIC's own login screen takes its place: nobody is locked out by a fault in here.
+# It ends when a session was started; greetd waits for that.
+D=$(dirname "$(readlink -f "$0")")
+export PATH="${PATH:-/usr/local/bin:/usr/bin:/bin}"
+own() { exec cosmic-greeter; }
+[ -n "$XDG_RUNTIME_DIR" ] && [ -d "$XDG_RUNTIME_DIR" ] || own
+QS="$D/quickshell/bin/quickshell"; [ -x "$QS" ] || QS=$(command -v quickshell || command -v qs) || own
+LOG="$HOME/.local/state/nier-login.log"; mkdir -p "$HOME/.local/state" 2>/dev/null
+{ : > "$LOG"; } 2>/dev/null || LOG=/dev/null
+READY="$XDG_RUNTIME_DIR/nier-login-ready"; rm -f "$READY"
+L=$(cat "$D/lang" 2>/dev/null)                                    # the language of the menu, else that of the system
+(
+  [ -z "$L" ] || export NIER_LANG="$L"
+  case "$L" in zh-Hans) export FC_LANG=zh-cn ;; zh-Hant) export FC_LANG=zh-tw ;; ja|ko) export FC_LANG="$L" ;; esac
+  [ ! -f "$D/fonts.conf" ] || export FONTCONFIG_FILE="$D/fonts.conf"
+  export NIER_LOGIN_READY="$READY" QS_NO_RELOAD_POPUP=1
+  exec "$QS" -p "$D/menu/greeter.qml"
+) >"$LOG" 2>&1 & pid=$!
+n=0
+while [ ! -s "$READY" ]; do
+  n=$((n+1))
+  if ! kill -0 $pid 2>/dev/null; then own; fi
+  if [ $n -gt 150 ]; then kill -9 $pid 2>/dev/null; own; fi
+  sleep 0.1
+done
+wait $pid && exit 0
+own

@@ -14,7 +14,7 @@ def add(group, items):
     for s in items:
         if s and re.search(r"[A-Za-z]{2}", s) and not any(s in x for x in groups.values()): g.append(s)
 
-pages, panes, nier = src("Pages.qml"), src("Panes.qml"), src("NierMenu.qml")
+pages, panes, nier, login = src("Pages.qml"), src("Panes.qml"), src("NierMenu.qml"), src("LoginScreen.qml")
 add("tabs", [un(x) for x in re.findall(r"label: " + Q, pages)] + ["Windows"])
 add("line under a tab's title, capitals", [un(x) for x in re.findall(r"subtitle: " + Q, pages + nier)])
 add("second line under a tab's title", [un(x) for x in re.findall(r"purpose: " + Q, pages + nier)])
@@ -24,6 +24,7 @@ add("buttons, at most about 40 letters", [un(x) for x in re.findall(r"(?:label: 
 add("placeholder of a text field", [un(x) for x in re.findall(r"placeholder: " + Q, panes)])
 code = "".join(f.read_text(encoding="utf-8") for f in sorted(menu.glob("*.qml")))
 add("interface", [un(x) for x in re.findall(r"Tr\.t\(" + Q + r"\)", code)] + re.findall(r'\["[^"]*", "([A-Z]+)"\]', nier) + ["WINDOW", "CLOSE", "Menu", "Workspaces"])
+add("login screen: its title, and what the keys at the bottom do", ["Login"] + re.findall(r'\["[^"]*", "([A-Z ]+)"\]', login))
 add("state of a window", ["active", "minimized", "full screen", "maximized", "other workspace", "open"])
 
 rows = []
