@@ -110,9 +110,8 @@ def wishes(text):
     return out
 
 def ask_service():
-    os.environ["DBUS_SESSION_BUS_ADDRESS"] = "unix:path=/run/dbus/system_bus_socket"
-    from bus import Bus, CALL, RETURN, ERROR
-    try: b = Bus()
+    from bus import Bus, SYSTEM, CALL, RETURN, ERROR
+    try: b = Bus(SYSTEM)
     except OSError as e: raise SystemExit("no system bus: %s" % e)
     name = "com.system76.CosmicGreeter"
     n = b.send(CALL, path="/com/system76/CosmicGreeter", iface=name, member="GetUserData", to=name)

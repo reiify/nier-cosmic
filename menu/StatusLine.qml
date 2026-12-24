@@ -7,21 +7,22 @@ Row {
     id: root
     property real room: 0
     property bool live: true              // the signs can be clicked; the login screen only shows them, and has the layout elsewhere
+    readonly property int tray: live ? Tray.count : 0      // asked for elsewhere it would start a second tray
     signal go(string key)
     readonly property var signs: {
         var s = []
         if (Status.net !== null && !tight) s.push({ sign: Status.netSign, text: "", key: "Network/" + (Status.net === "wired" ? "Ethernet" : "Wi-Fi") })
         if (Status.volume !== null && !tight) s.push({ sign: Status.volumeSign, text: Status.volume.muted ? "" : String(Status.volume.level), key: "System/Audio", wheel: true })
         if (Status.battery !== null) s.push({ sign: Status.batterySign, text: Status.battery.plugged ? "" : Status.battery.level + "%", key: "System/Battery Status", red: Status.low, keep: Status.low })
-        if (Tray.count > 0 && !tight) s.push({ sign: "\u{f003b}", text: String(Tray.count), key: Tray.page, red: Tray.alert })
+        if (tray > 0 && !tight) s.push({ sign: "\u{f003b}", text: String(tray), key: Tray.page, red: Tray.alert })
         if (Status.mic.length > 0) s.push({ sign: Status.micSign, text: "", key: "System/Microphone", red: true })
         if (Status.camera.length > 0) s.push({ sign: Status.cameraSign, text: "", key: "System/Microphone", red: true })
         return s
     }
     readonly property bool keyed: live && Status.layout !== ""
-    readonly property int plain: (keyed ? 57 : 0) + 34 * ((Status.net !== null ? 1 : 0) + (Status.volume !== null ? 1 : 0) + (Status.battery !== null ? 1 : 0) + (Tray.count > 0 ? 1 : 0)
+    readonly property int plain: (keyed ? 57 : 0) + 34 * ((Status.net !== null ? 1 : 0) + (Status.volume !== null ? 1 : 0) + (Status.battery !== null ? 1 : 0) + (tray > 0 ? 1 : 0)
                                                                          + (Status.mic.length > 0 ? 1 : 0) + (Status.camera.length > 0 ? 1 : 0))
-    readonly property bool brief: room < plain + 65 + (Tray.count > 0 ? 14 : 0)
+    readonly property bool brief: room < plain + 65 + (tray > 0 ? 14 : 0)
     readonly property bool tight: room < plain
     visible: room >= 90
     spacing: 13

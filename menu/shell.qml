@@ -42,6 +42,7 @@ ShellRoot {
         function dock(on: string): void { Registry.dock = on === "on"; Registry.save() }
         function notify(on: string): void { Registry.notify = on === "on"; Registry.save() }
         function clip(on: string): void { Registry.clip = on === "on"; Registry.save() }
+        function lock(on: string): void { Registry.lock = on === "on" }
         function clips(): void { Session.current().showClips() }
         function tray(on: string): void { Tray.held = on !== "on" }
         function lang(code: string): void { Registry.lang = code === "system" ? "" : code; Registry.save() }

@@ -547,5 +547,15 @@
  "The session is starting": "La session démarre",
  "LOG IN": "CONNEXION",
  "CLEAR": "EFFACER",
- "COSMIC LOGIN SCREEN": "ÉCRAN DE CONNEXION COSMIC"
+ "COSMIC LOGIN SCREEN": "ÉCRAN DE CONNEXION COSMIC",
+ "Locked": "Verrouillé",
+ "SESSION ON HOLD / IDENTITY CHECK": "SESSION SUSPENDUE / CONTRÔLE D'IDENTITÉ",
+ "LOCKED SINCE": "VERROUILLÉ DEPUIS",
+ "Unlock": "Déverrouiller",
+ "The session goes on": "La session reprend",
+ "Enter the password to unlock": "Saisissez le mot de passe",
+ "UNLOCK": "DÉVERROUILLER",
+ "COSMIC LOCK SCREEN": "VERROUILLAGE COSMIC",
+ "Use the NieR Lock Screen": "Utiliser l'écran de verrouillage NieR",
+ "Use the COSMIC Lock Screen": "Utiliser l'écran de verrouillage COSMIC"
 }

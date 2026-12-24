@@ -32,7 +32,7 @@ with one command.
 - **Clipboard history.** <kbd>Super</kbd>+<kbd>V</kbd> lists the last 50 things you copied: text, files, pictures. Pick one and
   it is in the clipboard again.
 - **Theme.** Colours, fonts, terminal colours and a wallpaper for COSMIC itself. Your current look is saved first.
-- **Login screen.** If you want it, in place of COSMIC's: see [below](#login-screen).
+- **Lock screen and login screen.** If you want them, in place of COSMIC's: see [below](#lock-screen).
 
 For the terminal in the same style there is [nier-fastfetch](https://github.com/reiify/nier-fastfetch): fastfetch with the YoRHa
 emblem.
@@ -56,7 +56,7 @@ cd nier-cosmic
 ./install.sh
 ```
 
-It asks before each part: dock, notifications, clipboard history, shortcuts, theme. `./install.sh --all` takes everything without asking,
+It asks before each part: dock, notifications, clipboard history, lock screen, shortcuts, theme. `./install.sh --all` takes everything without asking,
 `./install.sh --help` lists the rest. It never needs your password; only the [login screen](#login-screen) does. Run it again to update.
 
 ## Use
@@ -84,9 +84,24 @@ dock on|off|show         the NieR dock instead of COSMIC's
 panel on|off             COSMIC's top panel
 notify on|off            NieR cards for notifications instead of COSMIC's
 clip [on|off]            open the clipboard history; keep one or not
+lock on|off              the NieR lock screen instead of COSMIC's
 lang <code>|system       en ru ja ko zh-Hans zh-Hant es fr it de, or the system's language
 pin on [monitor] | off   always on screen beside the windows, cannot be closed
 ```
+
+## Lock screen
+
+![The lock screen](docs/screenshots/lock.png)
+
+`nier-menu lock on`, or **Logout → Lock Unit** in the menu, and it comes up whenever COSMIC's would: with
+<kbd>Super</kbd>+<kbd>Esc</kbd>, after a while without use, before the computer sleeps. PAM checks the password, as with COSMIC's.
+
+- <kbd>F8</kbd> changes to COSMIC's lock screen until the next lock. That one also takes over by itself if this one breaks or does not
+  come up within 4 seconds. The compositor keeps the screen closed meanwhile.
+- It is for your user only. COSMIC's session starts its lock screen by its name; `lock on` puts a file of that name into
+  `~/.local/bin`, `lock off` takes it away. That folder has to come first in the `PATH` of the session, as on Pop!_OS.
+- Should it ever not let you in: <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>F3</kbd>, log in there, `sudo loginctl unlock-sessions`.
+- The on-screen keyboard is only in COSMIC's: press <kbd>F8</kbd>.
 
 ## Login screen
 
@@ -106,7 +121,6 @@ PAM) and the user's keyboard layouts are the same as with COSMIC's.
 
 - After an update of this project run `sudo login/install.sh` again.
 - The on-screen keyboard, the screen reader and the magnifier are only in COSMIC's own: press <kbd>F8</kbd>.
-- The lock screen stays COSMIC's; with the theme it has the same colours.
 - No file of COSMIC is changed. `sudo /usr/local/lib/nier-login/remove.sh` takes it off again; `./uninstall.sh` does not.
 - If something goes wrong: <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>F3</kbd> opens a text login, where the same command works.
 
@@ -116,7 +130,7 @@ PAM) and the user's keyboard layouts are the same as with COSMIC's.
 ./uninstall.sh
 ```
 
-This gives COSMIC its dock, top panel, notifications, launcher and shortcuts back, and the look it had if you want. Your tasks and settings stay in
+This gives COSMIC its dock, top panel, notifications, lock screen, launcher and shortcuts back, and the look it had if you want. Your tasks and settings stay in
 `~/.local/share/nier-cosmic/data`.
 
 ## Good to know

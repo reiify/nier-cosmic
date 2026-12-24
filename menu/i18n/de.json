@@ -547,5 +547,15 @@
  "The session is starting": "Die Sitzung startet",
  "LOG IN": "ANMELDEN",
  "CLEAR": "LEEREN",
- "COSMIC LOGIN SCREEN": "COSMIC-ANMELDEBILDSCHIRM"
+ "COSMIC LOGIN SCREEN": "COSMIC-ANMELDEBILDSCHIRM",
+ "Locked": "Gesperrt",
+ "SESSION ON HOLD / IDENTITY CHECK": "SITZUNG ANGEHALTEN / IDENTITÄTSPRÜFUNG",
+ "LOCKED SINCE": "GESPERRT SEIT",
+ "Unlock": "Entsperren",
+ "The session goes on": "Die Sitzung geht weiter",
+ "Enter the password to unlock": "Passwort eingeben, um zu entsperren",
+ "UNLOCK": "ENTSPERREN",
+ "COSMIC LOCK SCREEN": "COSMIC-SPERRBILDSCHIRM",
+ "Use the NieR Lock Screen": "NieR-Sperrbildschirm verwenden",
+ "Use the COSMIC Lock Screen": "COSMIC-Sperrbildschirm verwenden"
 }

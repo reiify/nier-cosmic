@@ -159,7 +159,8 @@ QtObject {
         "System/Session Manager": info("session", 8000, { actions: [page("User Settings", "users")] }),
         "System/About": { script: "hardware.sh", interval: 0, actions: [page("About This Computer", "about")] },
 
-        "Logout/Lock Unit": { rows: [["EFFECT", "locks the screen, applications keep running"]], actions: [{ label: "Lock Now", cmd: ["loginctl", "lock-session"] }] },
+        "Logout/Lock Unit": { rows: [["EFFECT", "locks the screen, applications keep running"], ["SHOWN BY", Registry.lock ? "NieR" : "COSMIC"]], actions: [{ label: "Lock Now", cmd: ["loginctl", "lock-session"] },
+            { label: Registry.lock ? "Use the COSMIC Lock Screen" : "Use the NieR Lock Screen", quiet: true, cmd: [Quickshell.shellPath("nier-menu"), "lock", Registry.lock ? "off" : "on"] }] },
         "Logout/Logout": { rows: [["EFFECT", "COSMIC asks, then ends the session"]], actions: [sure("Log Out", ["cosmic-osd", "log-out"])] },
         "Logout/Suspend": { rows: [["EFFECT", "sleeps; wake with a key or the lid"]], actions: [sure("Suspend", ["systemctl", "suspend"])] },
         "Logout/Restart Unit": { rows: [["EFFECT", "COSMIC asks, then reboots"]], actions: [sure("Restart", ["cosmic-osd", "restart"])] },

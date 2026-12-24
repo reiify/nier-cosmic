@@ -548,5 +548,15 @@
  "The session is starting": "セッションを開始しています",
  "LOG IN": "ログイン",
  "CLEAR": "消去",
- "COSMIC LOGIN SCREEN": "COSMIC のログイン画面"
+ "COSMIC LOGIN SCREEN": "COSMIC のログイン画面",
+ "Locked": "ロック中",
+ "SESSION ON HOLD / IDENTITY CHECK": "セッション保留 / 本人確認",
+ "LOCKED SINCE": "ロック時刻",
+ "Unlock": "ロック解除",
+ "The session goes on": "セッションを再開します",
+ "Enter the password to unlock": "パスワードを入力して解除してください",
+ "UNLOCK": "解除",
+ "COSMIC LOCK SCREEN": "COSMIC のロック画面",
+ "Use the NieR Lock Screen": "NieR のロック画面を使う",
+ "Use the COSMIC Lock Screen": "COSMIC のロック画面を使う"
 }

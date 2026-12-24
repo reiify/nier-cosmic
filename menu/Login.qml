@@ -3,10 +3,13 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 
-// The state of the login screen, the same on every monitor. The talk with greetd is in scripts/greet.py; what is typed goes
-// there and is not kept. If the helper fails, COSMIC's own login screen takes over (see login/screen).
+// The state of the login screen and of the lock screen, the same on every monitor. The talk with greetd or PAM is in
+// scripts/greet.py and scripts/lock.py; what is typed goes there and is not kept. If that fails, COSMIC's own screen takes over
+// (see login/screen and lock.py).
 QtObject {
     id: root
+    readonly property bool lock: Quickshell.env("NIER_LOCK") === "1"       // which of the two this is
+    readonly property date since: new Date()
     property var users: []                // [{ name, full, icon }]
     property var sessions: []
     property var last: ({})               // user -> session
@@ -27,6 +30,8 @@ QtObject {
     property string error: ""
     property bool caps: false
     signal accepted()                     // the password was right: the screen shows it, then calls start()
+    signal open()                         // take the lock away
+    signal woke()                         // the computer slept: clocks are late
 
     function send(o) { proc.write(JSON.stringify(o) + "\n") }
     function pick(i) {
@@ -49,7 +54,7 @@ QtObject {
         phase = "wait"; typed = ""; error = ""; info = ""
         send({ do: "answer", text: t })
     }
-    function start() { if (phase === "ok") { phase = "start"; send({ do: "start", session: session }) } }
+    function start() { if (phase === "ok") { phase = "start"; if (lock) open(); else send({ do: "start", session: session }) } }
     function nextSession() { if (sessions.length > 1) session = sessions[(sessions.indexOf(session) + 1) % sessions.length] }
     function power(what) { send({ do: "power", what: what }) }
     function toCosmic() { Qt.exit(3) }
@@ -70,14 +75,16 @@ QtObject {
         else if (d.layouts) Status.layouts = d.layouts
     }
 
-    // tells login/screen that this one works: greetd is there, and a picture was drawn
+    // tells login/screen or lock.py that this one works: the helper is there, a picture was drawn and, for the lock, the
+    // compositor has closed the screen
     property bool drawn: false
-    readonly property bool working: drawn && host !== ""
+    property bool covered: !lock
+    readonly property bool working: drawn && covered && host !== ""
     onWorkingChanged: if (working) ready.setText("ready")
     property var ready: FileView { path: Quickshell.env("NIER_LOGIN_READY") || "/dev/null"; printErrors: false; atomicWrites: false }
     property var proc: Process {
         running: true
-        command: ["python3", "-I", Quickshell.shellPath("scripts/greet.py"), "serve"]
+        command: ["python3", "-I"].concat(root.lock ? [Quickshell.shellPath("scripts/lock.py"), "pam"] : [Quickshell.shellPath("scripts/greet.py"), "serve"])
         stdinEnabled: true
         stdout: SplitParser { onRead: line => root.accept(line) }
         onExited: Qt.exit(4)

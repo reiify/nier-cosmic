@@ -2,14 +2,14 @@
 # NieR for COSMIC: installs the menu and, as you choose, the dock, the keys and the theme, for the current user only.
 #   ./install.sh            asks about each part
 #   ./install.sh --all      everything, no questions
-#   ./install.sh --menu [--dock] [--notify] [--clip] [--key] [--launcher] [--theme]     only these, no questions
+#   ./install.sh --menu [--dock] [--notify] [--clip] [--lock] [--key] [--launcher] [--theme]     only these, no questions
 #     --key       Super+N opens the menu            --launcher  Super and Super+/ open it instead of COSMIC's launcher
 # Run it again to update. ./uninstall.sh takes everything back.
 set -eu
 SRC=$(cd "$(dirname "$(readlink -f "$0")")" && pwd); B="$HOME/.local/share/nier-cosmic"
-ASK=1 DOCK=0 NOTIFY=0 CLIP=0 KEY=0 LAUNCHER=0 THEME=0
+ASK=1 DOCK=0 NOTIFY=0 CLIP=0 LOCK=0 KEY=0 LAUNCHER=0 THEME=0
 for a in "$@"; do case "$a" in
-  --all) ASK=0 DOCK=1 NOTIFY=1 CLIP=1 KEY=1 LAUNCHER=1 THEME=1 ;; --menu) ASK=0 ;; --dock) ASK=0 DOCK=1 ;; --notify) ASK=0 NOTIFY=1 ;; --clip) ASK=0 CLIP=1 ;; --key) ASK=0 KEY=1 ;;
+  --all) ASK=0 DOCK=1 NOTIFY=1 CLIP=1 LOCK=1 KEY=1 LAUNCHER=1 THEME=1 ;; --menu) ASK=0 ;; --dock) ASK=0 DOCK=1 ;; --notify) ASK=0 NOTIFY=1 ;; --clip) ASK=0 CLIP=1 ;; --lock) ASK=0 LOCK=1 ;; --key) ASK=0 KEY=1 ;;
   --launcher) ASK=0 LAUNCHER=1 ;; --theme) ASK=0 THEME=1 ;; *) sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'; [ "$a" = --help ] && exit 0; exit 2 ;; esac; done
 say() { printf '\n:: %s\n' "$*"; }
 die() { printf '\n%s\n' "$*" >&2; exit 1; }
@@ -60,6 +60,8 @@ fi
 if [ $DOCK = 1 ] || { [ $ASK = 1 ] && ask "Use the NieR dock instead of COSMIC's? (the menu then starts at login)"; }; then "$M/nier-menu" dock on; fi
 if [ $NOTIFY = 1 ] || { [ $ASK = 1 ] && ask "Show notifications as NieR cards instead of COSMIC's? (COSMIC's panel restarts once now and at every login)"; }; then "$M/nier-menu" notify on; fi
 if [ $CLIP = 1 ] || { [ $ASK = 1 ] && ask "Keep a history of what you copy, in memory only, and open it with Super+V? (a shortcut that has Super+V now is put aside)"; }; then "$M/nier-menu" clip on; fi
+# an update also reaches the lock screen that is in use
+if [ $LOCK = 1 ] || grep -qs nier-cosmic "$HOME/.local/bin/cosmic-greeter" || { [ $ASK = 1 ] && ask "Use the NieR lock screen instead of COSMIC's? (COSMIC's stays behind it, should it fail)"; }; then "$M/nier-menu" lock on || true; fi
 if [ $KEY = 1 ] || { [ $ASK = 1 ] && ask "Open the menu with Super+N?"; }; then python3 "$M/shortcut.py" add || true; fi
 if [ $LAUNCHER = 1 ] || { [ $ASK = 1 ] && ask "Open it with Super instead of COSMIC's launcher?"; }; then python3 "$M/launcher.py" on || true; fi
 if [ $THEME = 1 ] || { [ $ASK = 1 ] && ask "Give COSMIC the NieR colours, fonts and wallpaper? (light; the current look is saved first)"; }; then say "theme"; "$SRC/theme/apply.sh"; fi

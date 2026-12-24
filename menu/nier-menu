@@ -6,6 +6,7 @@
 #   dock on|off|show         the NieR dock instead of COSMIC's; show: bring it out over the windows for a moment
 #   panel on|off             COSMIC's top panel; without it the tray is in the menu and there are no applets
 #   notify on|off            NieR cards for notifications instead of COSMIC's, and a list of them in the menu
+#   lock on|off              the NieR lock screen instead of COSMIC's
 #   clip [on|off]            open the history of what was copied; on|off: keep one, and open it with Super+V
 #   lang <code>|system       language: en ru ja ko zh-Hans zh-Hant es fr it de, or that of the system
 #   pin on [monitor] | off   always on screen beside the windows, cannot be closed
@@ -41,7 +42,7 @@ settle() {
     systemctl --user -q disable --now $UNIT; rm -f "$HOME/.config/systemd/user/$UNIT"; systemctl --user daemon-reload
   fi
 }
-usage() { sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
+usage() { sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
 give_back() { python3 -I "$CFG/scripts/notify.py" restore; }                    # the notifications, to COSMIC
 onoff() { case "$1" in on|off) ;; *) usage ;; esac; }
 
@@ -64,6 +65,8 @@ case "${1:-toggle}" in
           if [ "$2" = on ]; then answer notify on || exit 1
           else answer notify off || sed -i 's/"notify":true/"notify":false/' "$B/data/menu.json"; give_back; fi      # also when the menu cannot run
           settle ;;
+  lock) onoff "$2"; python3 -I "$CFG/scripts/lock.py" "$2" || exit 1
+        if running; then call lock "$2" >/dev/null 2>&1; fi; exit 0 ;;
   clip) if [ -z "${2:-}" ]; then running || start; answer clips; exit; fi
         onoff "$2"; running || start; answer clip "$2" && python3 "$CFG/shortcut.py" clip "$2"; settle ;;
   pin) onoff "$2"; running || start; answer pin "$2" "${3:-}" && settle ;;

@@ -3,8 +3,9 @@ import QtQuick
 import QtQuick.Effects
 
 // The login screen on one monitor, laid out like the game's screen for loading a record: the users as a list on the left, the
-// marked one on the right with the field for the password, the keys at the bottom.
-// Keyboard: up / down users, Enter, Esc empties the field (then back to the name), F2 next session, F8 COSMIC's own login screen.
+// marked one on the right with the field for the password, the keys at the bottom. The lock screen is the same with only the user
+// who locked it and a large clock in place of the list (Login.lock).
+// Keyboard: up / down users, Enter, Esc empties the field (then back to the name), F2 next session, F8 COSMIC's own screen.
 FocusScope {
     id: root
     focus: true
@@ -14,7 +15,8 @@ FocusScope {
     readonly property int headY: low ? 76 : Theme.menuTop
     readonly property bool busy: Login.phase === "wait"
     readonly property bool done: Login.phase === "ok" || Login.phase === "start"
-    readonly property var names: Login.users.map(u => u.full).concat([Tr.t("Other User")])
+    readonly property var names: Login.users.map(u => u.full).concat(Login.lock ? [] : [Tr.t("Other User")])
+    readonly property string title: Login.lock ? "Locked" : "Login"
 
     Component.onCompleted: field.forceActiveFocus()
     Connections { target: Login.drawn ? null : root.Window.window; function onFrameSwapped() { Login.drawn = true } }
@@ -48,7 +50,9 @@ FocusScope {
         Words { anchors.verticalCenter: parent.verticalCenter; text: Login.host; font.bold: true; font.letterSpacing: 2 }
     }
     SystemClock { id: clock; precision: SystemClock.Minutes }
+    Connections { target: Login; function onWoke() { clock.enabled = false; clock.enabled = true } }
     Column {
+        visible: !Login.lock
         anchors.horizontalCenter: parent.horizontalCenter
         y: Theme.frameMargin + Theme.pad - (root.low ? 3 : 0)
         spacing: 4
@@ -71,8 +75,8 @@ FocusScope {
             Timer { interval: 4000; running: parent.sure; onTriggered: parent.sure = false }
         }
         Power { label: Tr.t("Suspend"); what: "suspend" }
-        Power { label: Tr.t("Restart"); what: "reboot" }
-        Power { label: Tr.t("Shut Down"); what: "poweroff" }
+        Power { visible: !Login.lock; label: Tr.t("Restart"); what: "reboot" }
+        Power { visible: !Login.lock; label: Tr.t("Shut Down"); what: "poweroff" }
     }
     StatusLine {
         live: false
@@ -95,14 +99,25 @@ FocusScope {
             id: title
             width: name.width + 3; height: name.height + 3
             Words { x: 3; y: 3; text: name.text; color: Theme.paperDark; font: name.font }
-            Words { id: name; text: Tr.tab("Login").toUpperCase(); font.pixelSize: Theme.titleSize; font.letterSpacing: 3 }
+            Words { id: name; text: Tr.tab(root.title).toUpperCase(); font.pixelSize: Theme.titleSize; font.letterSpacing: 3 }
         }
-        Words { visible: Tr.beside("Login") !== ""; x: title.width + 12; y: name.baselineOffset - baselineOffset; text: "- " + Tr.beside("Login"); font.pixelSize: Theme.fontSize + 3 }
-        Words { id: sub; y: title.height + 6; text: Tr.t("IDENTITY CHECK / PERSONAL RECORD"); color: Theme.inkSoft; font.letterSpacing: 2 }
+        Words { visible: text !== "- "; x: title.width + 12; y: name.baselineOffset - baselineOffset; text: "- " + Tr.beside(root.title); font.pixelSize: Theme.fontSize + 3 }
+        Words { id: sub; y: title.height + 6; text: Login.lock ? Tr.t("SESSION ON HOLD / IDENTITY CHECK") : Tr.t("IDENTITY CHECK / PERSONAL RECORD"); color: Theme.inkSoft; font.letterSpacing: 2 }
 
+        // the lock screen: what one looks at it for most
+        Item {
+            visible: Login.lock
+            y: list.y; width: list.width; height: card.height
+            Rectangle { width: 6; height: parent.height; color: Theme.paperDark }
+            Words { x: 27; y: -7; text: time.text; color: Theme.paperDark; font: time.font }
+            Words { id: time; x: 23; y: -11; text: Qt.formatDateTime(clock.date, "HH:mm"); font.pixelSize: 72; font.letterSpacing: 2 }
+            Rectangle { x: 26; y: 90; width: 226; height: 2; color: Theme.ink }
+            Words { x: 26; y: 104; width: 240; wrapMode: Text.Wrap; text: Status.day(clock.date); font.pixelSize: Theme.dateSize; font.letterSpacing: 1 }
+        }
         // the users
         ListView {
             id: list
+            visible: !Login.lock
             y: sub.y + sub.height + 32
             width: 266; height: Math.min(contentHeight, Math.max(card.height, 240))
             clip: true
@@ -191,7 +206,7 @@ FocusScope {
                         }
                         Line { key: Tr.t("USER"); value: Login.name || "\u2014" }
                         Line {
-                            key: Tr.t("SESSION"); value: Login.session + (Login.sessions.length > 1 ? "  \uf054" : "")
+                            key: Login.lock ? Tr.t("LOCKED SINCE") : Tr.t("SESSION"); value: Login.lock ? Qt.formatDateTime(Login.since, "HH:mm") : Login.session + (Login.sessions.length > 1 ? "  \uf054" : "")
                             MouseArea { anchors.fill: parent; enabled: Login.sessions.length > 1; cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor; onClicked: { Login.nextSession(); field.forceActiveFocus() } }
                         }
                         Line { key: Tr.t("STATE"); value: root.done ? Tr.t("confirmed") : root.busy ? Tr.t("checking") : Tr.t("locked") }
@@ -246,8 +261,8 @@ FocusScope {
                                 else if (event.text.length === 1 && event.text.toLowerCase() !== event.text.toUpperCase())
                                     Login.caps = (event.text === event.text.toUpperCase()) !== ((event.modifiers & Qt.ShiftModifier) !== 0)
                                 event.accepted = true
-                                if (event.key === Qt.Key_Up) Login.pick(Login.at - 1)
-                                else if (event.key === Qt.Key_Down) { if (!Login.other) Login.pick(Login.at + 1) }
+                                if (event.key === Qt.Key_Up) { if (!Login.lock) Login.pick(Login.at - 1) }
+                                else if (event.key === Qt.Key_Down) { if (!Login.lock && !Login.other) Login.pick(Login.at + 1) }
                                 else if (event.key === Qt.Key_Escape) { if (Login.other && Login.typed === "") Login.pick(Login.at); else { Login.typed = ""; Login.error = "" } }
                                 else if (event.key === Qt.Key_F2) Login.nextSession()
                                 else if (event.key === Qt.Key_F8) Login.toCosmic()
@@ -286,7 +301,7 @@ FocusScope {
 
                 ChipButton {
                     width: parent.width
-                    text: Login.phase === "name" ? Tr.t("Next") : Tr.t("Log In")
+                    text: Login.phase === "name" ? Tr.t("Next") : Login.lock ? Tr.t("Unlock") : Tr.t("Log In")
                     enabledLook: Login.phase === "ask" || Login.phase === "name"
                     onClicked: { Login.answer(); field.forceActiveFocus() }
                 }
@@ -304,7 +319,7 @@ FocusScope {
         Words { x: root.inset + 24; y: 14; text: root.names[Login.at] || ""; font.pixelSize: Theme.fontSize + 1; font.bold: true; font.letterSpacing: 1 }
         Words {
             x: root.inset + 24; y: 34
-            text: root.done ? Tr.t("The session is starting") : Login.phase === "name" ? Tr.t("Enter the name of the user") : Tr.t("Enter the password to log in")
+            text: Login.lock ? root.done ? Tr.t("The session goes on") : Tr.t("Enter the password to unlock") : root.done ? Tr.t("The session is starting") : Login.phase === "name" ? Tr.t("Enter the name of the user") : Tr.t("Enter the password to log in")
             color: Theme.inkSoft
         }
         Row {
@@ -312,7 +327,7 @@ FocusScope {
             y: 22
             spacing: 22
             Repeater {
-                model: [["↑↓", "USER"]].concat(Login.sessions.length > 1 ? [["F2", "SESSION"]] : []).concat([["ENTER", "LOG IN"], ["ESC", "CLEAR"], ["F8", "COSMIC LOGIN SCREEN"]])
+                model: Login.lock ? [["ENTER", "UNLOCK"], ["ESC", "CLEAR"], ["F8", "COSMIC LOCK SCREEN"]] : [["↑↓", "USER"]].concat(Login.sessions.length > 1 ? [["F2", "SESSION"]] : []).concat([["ENTER", "LOG IN"], ["ESC", "CLEAR"], ["F8", "COSMIC LOGIN SCREEN"]])
                 Row {
                     id: hint
                     required property var modelData
@@ -332,12 +347,12 @@ FocusScope {
         }
     }
 
-    // ---- coming and going: paper over everything that lifts, and comes back when the session starts ----
+    // ---- coming and going: paper over everything that lifts, and comes back when the session starts (a lock is just gone) ----
     Rectangle { id: veil; anchors.fill: parent; color: Theme.paper; NumberAnimation on opacity { from: 1; to: 0; duration: 350; easing.type: Easing.OutCubic } }
     SequentialAnimation {
         id: enter
-        NumberAnimation { target: bar; property: "part"; from: 0; to: 1; duration: 420; easing.type: Easing.InOutQuad }
-        NumberAnimation { target: veil; property: "opacity"; to: 1; duration: 180 }
+        NumberAnimation { target: bar; property: "part"; from: 0; to: 1; duration: Login.lock ? 220 : 420; easing.type: Easing.InOutQuad }
+        NumberAnimation { target: veil; property: "opacity"; to: Login.lock ? 0 : 1; duration: Login.lock ? 0 : 180 }
         ScriptAction { script: Login.start() }             // the first monitor that is through; the others find it done
     }
     Connections {

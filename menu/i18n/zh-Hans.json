@@ -547,5 +547,15 @@
  "The session is starting": "正在启动会话",
  "LOG IN": "登录",
  "CLEAR": "清除",
- "COSMIC LOGIN SCREEN": "COSMIC 登录界面"
+ "COSMIC LOGIN SCREEN": "COSMIC 登录界面",
+ "Locked": "已锁定",
+ "SESSION ON HOLD / IDENTITY CHECK": "会话暂停 / 身份确认",
+ "LOCKED SINCE": "锁定于",
+ "Unlock": "解锁",
+ "The session goes on": "会话继续",
+ "Enter the password to unlock": "输入密码以解锁",
+ "UNLOCK": "解锁",
+ "COSMIC LOCK SCREEN": "COSMIC 锁屏",
+ "Use the NieR Lock Screen": "使用 NieR 锁屏",
+ "Use the COSMIC Lock Screen": "使用 COSMIC 锁屏"
 }

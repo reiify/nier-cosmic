@@ -65,9 +65,11 @@ def address(env=os.environ):
     return os.path.join(env.get("XDG_RUNTIME_DIR", "/run/user/%d" % os.getuid()), "bus")
 
 
+SYSTEM = address({"DBUS_SESSION_BUS_ADDRESS": os.environ.get("DBUS_SYSTEM_BUS_ADDRESS") or "unix:path=/run/dbus/system_bus_socket"})
+
 class Bus:
-    def __init__(self):
-        self.sock = socket.socket(socket.AF_UNIX); self.sock.connect(address())
+    def __init__(self, path=None):
+        self.sock = socket.socket(socket.AF_UNIX); self.sock.connect(path or address())
         self.sock.sendall(b"\0AUTH EXTERNAL " + str(os.getuid()).encode().hex().encode() + b"\r\n")
         line = b""
         while not line.endswith(b"\r\n"):

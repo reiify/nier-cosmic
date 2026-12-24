@@ -32,6 +32,15 @@ QtObject {
         onLoaded: root.panel = text().indexOf("\"Panel\"") >= 0
     }
 
+    // the lock screen (nier-menu lock on|off): ours is in use while its starter lies before COSMIC's
+    property bool lock: false
+    property var starter: FileView {
+        path: Quickshell.env("HOME") + "/.local/bin/cosmic-greeter"
+        blockLoading: true
+        printErrors: false
+        onLoaded: root.lock = text().indexOf("nier-cosmic") >= 0
+    }
+
     // the file is watched: an edit made outside the shell is picked up (instead of being overwritten by the
     // next save from memory)
     property var store: FileView {

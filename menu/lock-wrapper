@@ -1,0 +1,6 @@
+#!/bin/sh
+# nier-cosmic put this here (nier-menu lock on). COSMIC's session starts its lock screen by its name and finds this one first.
+# If the NieR one is gone or cannot work, COSMIC's own runs as always. To take it away: nier-menu lock off, or delete this file.
+L="$HOME/.local/share/nier-cosmic/menu/scripts/lock.py"
+if [ $# = 0 ] && [ -n "$WAYLAND_DISPLAY" ] && [ -n "$XDG_SESSION_ID" ] && python3 -I "$L" check >/dev/null 2>&1; then exec python3 -I "$L" serve; fi
+exec /usr/bin/cosmic-greeter "$@"

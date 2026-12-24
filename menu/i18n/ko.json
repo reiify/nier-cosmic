@@ -547,5 +547,15 @@
  "The session is starting": "세션을 시작하는 중",
  "LOG IN": "로그인",
  "CLEAR": "지우기",
- "COSMIC LOGIN SCREEN": "COSMIC 로그인 화면"
+ "COSMIC LOGIN SCREEN": "COSMIC 로그인 화면",
+ "Locked": "잠김",
+ "SESSION ON HOLD / IDENTITY CHECK": "세션 보류 / 신원 확인",
+ "LOCKED SINCE": "잠근 시각",
+ "Unlock": "잠금 해제",
+ "The session goes on": "세션을 계속합니다",
+ "Enter the password to unlock": "비밀번호를 입력하여 잠금을 해제하십시오",
+ "UNLOCK": "해제",
+ "COSMIC LOCK SCREEN": "COSMIC 잠금 화면",
+ "Use the NieR Lock Screen": "NieR 잠금 화면 사용",
+ "Use the COSMIC Lock Screen": "COSMIC 잠금 화면 사용"
 }

@@ -547,5 +547,15 @@
  "The session is starting": "La sessione si sta avviando",
  "LOG IN": "ACCEDI",
  "CLEAR": "CANCELLA",
- "COSMIC LOGIN SCREEN": "SCHERMATA DI ACCESSO COSMIC"
+ "COSMIC LOGIN SCREEN": "SCHERMATA DI ACCESSO COSMIC",
+ "Locked": "Bloccato",
+ "SESSION ON HOLD / IDENTITY CHECK": "SESSIONE IN ATTESA / VERIFICA IDENTITÀ",
+ "LOCKED SINCE": "BLOCCATO DALLE",
+ "Unlock": "Sblocca",
+ "The session goes on": "La sessione continua",
+ "Enter the password to unlock": "Inserisci la password per sbloccare",
+ "UNLOCK": "SBLOCCA",
+ "COSMIC LOCK SCREEN": "SCHERMATA DI BLOCCO COSMIC",
+ "Use the NieR Lock Screen": "Usa la schermata di blocco NieR",
+ "Use the COSMIC Lock Screen": "Usa la schermata di blocco COSMIC"
 }

@@ -627,5 +627,15 @@
  "The session is starting": "Сеанс запускается",
  "LOG IN": "ВОЙТИ",
  "CLEAR": "ОЧИСТИТЬ",
- "COSMIC LOGIN SCREEN": "ЭКРАН ВХОДА COSMIC"
+ "COSMIC LOGIN SCREEN": "ЭКРАН ВХОДА COSMIC",
+ "Locked": "Заблокировано",
+ "SESSION ON HOLD / IDENTITY CHECK": "СЕАНС ПРИОСТАНОВЛЕН / ПРОВЕРКА ЛИЧНОСТИ",
+ "LOCKED SINCE": "ЗАКРЫТО С",
+ "Unlock": "Разблокировать",
+ "The session goes on": "Сеанс продолжается",
+ "Enter the password to unlock": "Введите пароль, чтобы разблокировать",
+ "UNLOCK": "ОТКРЫТЬ",
+ "COSMIC LOCK SCREEN": "ЭКРАН БЛОКИРОВКИ COSMIC",
+ "Use the NieR Lock Screen": "Включить блокировку NieR",
+ "Use the COSMIC Lock Screen": "Включить блокировку COSMIC"
 }

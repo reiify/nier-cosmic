@@ -18,6 +18,9 @@ To try a change: edit the files in `menu/`, run `menu/install.sh`; the running m
 - `menu/greeter.qml` is the login screen; `menu/scripts/greet.py` talks to greetd for it, and `login/screen` starts it and falls back to
   COSMIC's own. `login/try.sh` shows it in a window with a stand-in for greetd (`login/greetd.py`): never try a change on the real
   login first.
+- `menu/locker.qml` is the lock screen, with the same `LoginScreen.qml`. `menu/scripts/lock.py` decides when to lock and asks PAM. Its
+  rule: the file `cosmic-greeter-<session>.lock` is there from before the lock until the password was right, so that whatever
+  breaks ends in COSMIC's own lock screen. Try changes in a nested COSMIC with a bus of its own (`DBUS_SYSTEM_BUS_ADDRESS`), not on your session.
 - Programs are started through `Panes.host(...)`, so that they do not inherit the environment Quickshell needs.
 - An entry or button that needs a program which may be missing gets `need`.
 - Texts are English in the source and go through `Tr.t("...")`, or `Tr.row(...)` when a script prints them. `menu/i18n/check.py`

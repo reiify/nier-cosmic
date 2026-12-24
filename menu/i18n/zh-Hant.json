@@ -547,5 +547,15 @@
  "The session is starting": "正在啟動工作階段",
  "LOG IN": "登入",
  "CLEAR": "清除",
- "COSMIC LOGIN SCREEN": "COSMIC 登入畫面"
+ "COSMIC LOGIN SCREEN": "COSMIC 登入畫面",
+ "Locked": "已鎖定",
+ "SESSION ON HOLD / IDENTITY CHECK": "工作階段暫停 / 身分確認",
+ "LOCKED SINCE": "鎖定於",
+ "Unlock": "解鎖",
+ "The session goes on": "工作階段繼續",
+ "Enter the password to unlock": "輸入密碼以解鎖",
+ "UNLOCK": "解鎖",
+ "COSMIC LOCK SCREEN": "COSMIC 鎖定畫面",
+ "Use the NieR Lock Screen": "使用 NieR 鎖定畫面",
+ "Use the COSMIC Lock Screen": "使用 COSMIC 鎖定畫面"
 }
