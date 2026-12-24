@@ -28,15 +28,17 @@ Scope {
         WlrLayershell.keyboardFocus: !menu.shown ? WlrKeyboardFocus.None
             : view.side ? (grab.running ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand)
             : view.fixed && Session.keyOutput !== "" && Session.keyOutput !== menu.output ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.Exclusive
-        exclusionMode: ExclusionMode.Ignore
+        // Beside the windows it takes what COSMIC's panel and dock leave free. The compositor places it there: within the free
+        // area, but without the edges the menu itself reserves for the frame, which the margins take back.
+        exclusionMode: view.side ? ExclusionMode.Normal : ExclusionMode.Ignore
+        margins { top: view.framed ? -edges.top : 0; bottom: view.framed ? -edges.bottom : 0; left: view.framed ? -edges.left : 0; right: view.framed ? -edges.right : 0 }
         anchors { top: true; bottom: true; left: true; right: true }
         color: "transparent"
 
-        Rectangle { width: parent.width; height: view.side ? probe.panelTop : parent.height; color: Theme.paper; opacity: menu.opacity }
+        Rectangle { visible: !view.side; anchors.fill: parent; color: Theme.paper; opacity: menu.opacity }
         NierMenu {
             id: menu
             anchors.fill: parent
-            anchors.topMargin: view.side ? probe.panelTop : 0      // the COSMIC panel stays visible above it
             output: win.screen ? win.screen.name : ""
             onQuitRequested: view.quitRequested()
             onKeyboardWanted: grab.restart()
@@ -61,24 +63,7 @@ Scope {
         anchors { top: true; left: true }
     }
 
-    // how much of the screen's top the COSMIC panel takes: what is left for a window minus what this menu reserves
-    Helper {
-        id: probe
-        property real panelTop: 0
-        WlrLayershell.layer: WlrLayer.Background
-        WlrLayershell.namespace: "nier-menu-probe"
-        exclusiveZone: 0
-        anchors { top: true; bottom: true; left: true; right: true }
-        function measure() {
-            if (!screen || height <= 0 || width >= screen.width) return        // the edges are not reserved yet
-            // without the panel what is missing is the COSMIC dock at the bottom
-            panelTop = Registry.panel ? Math.max(0, screen.height - height - edges.top - edges.bottom) : 0
-        }
-        Connections { target: Registry; function onPanelChanged() { settle.restart() } }
-        onHeightChanged: settle.restart()
-        onWidthChanged: settle.restart()
-        Timer { id: settle; interval: 60; onTriggered: probe.measure() }
-    }
+    // what the frame reserves on each side, from the menu's own edges
     QtObject {
         id: edges
         readonly property int top: Math.round(menu.frameY + menu.frameHead + 1)
@@ -109,7 +94,7 @@ Scope {
 
     function state() {
         return { shown: menu.shown, pane: menu.pane, drill: menu.drill, rows: menu.rowCount, actions: menu.actionCount, side: view.side, pinned: menu.pinned, sunk: sink.done,
-                 screen: menu.output, panel: probe.panelTop, focus: menu.activeFocus,
-                 frame: [edges.left, probe.panelTop + edges.top, menu.width - edges.left - edges.right, menu.height - edges.top - edges.bottom] }
+                 screen: menu.output, size: [menu.width, menu.height], focus: menu.activeFocus,
+                 frame: [edges.left, edges.top, menu.width - edges.left - edges.right, menu.height - edges.top - edges.bottom] }
     }
 }

@@ -10,7 +10,8 @@
 - A clipboard history, opened with Super+V: Archive, Clipboard. In memory only, off by default (`nier-menu clip on`); what a
   password manager marks as secret stays out of it
 - Fixed: the list kept its first entry marked when the open page was another one
-- Fixed: without the top panel, but with COSMIC's dock, the menu beside the windows stood too low
+- Fixed: with COSMIC's own dock the menu beside the windows stood too low and partly under the dock; it now takes exactly what
+  panel and dock leave free
 - With the menu beside the windows the dock comes out at the bottom edge too
 - The page Microphone names the programs that use the microphone or a camera
 
