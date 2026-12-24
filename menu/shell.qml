@@ -21,8 +21,12 @@ ShellRoot {
         model: Registry.dock ? Quickshell.screens : []
         Dock { required property var modelData; screen: modelData }
     }
+    LazyLoader {
+        active: Registry.notify
+        NoticeLayer {}
+    }
 
-    Binding { target: Windows; property: "active"; value: Session.shown || Registry.dock }
+    Binding { target: Windows; property: "active"; value: Session.shown || Registry.dock || Registry.notify }
     Component.onCompleted: if (Registry.pinned) Session.open()
 
     IpcHandler {
@@ -36,6 +40,7 @@ ShellRoot {
         function side(on: string): void { if (!Registry.pinned) Session.current().setSide(on === "on") }
         function all(on: string): void { Session.setAll(on === "on") }
         function dock(on: string): void { Registry.dock = on === "on"; Registry.save() }
+        function notify(on: string): void { Registry.notify = on === "on"; Registry.save() }
         function lang(code: string): void { Registry.lang = code === "system" ? "" : code; Registry.save() }
         function peek(): void { Session.peekDock() }
         function keyboard(output: string): void { Session.keyOutput = output }

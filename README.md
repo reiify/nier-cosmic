@@ -24,6 +24,8 @@ with one command.
   the system's, or one you pick. In Japanese the tabs stay English, as in the game.
 - **Dock.** Kept and open apps, a list of windows on right click, all icons in the game's one warm tone. It gives way to
   windows and comes back when the pointer reaches the bottom edge.
+- **Notifications.** Cards like the game's message windows instead of COSMIC's, with the buttons the programs offer, and a
+  list of the missed ones in the menu under Communication.
 - **Theme.** Colours, fonts, terminal colours and a wallpaper for COSMIC itself. Your current look is saved first.
 
 ## Requirements
@@ -45,7 +47,7 @@ cd nier-cosmic
 ./install.sh
 ```
 
-It asks before each part: dock, shortcuts, theme. `./install.sh --all` takes everything without asking,
+It asks before each part: dock, notifications, shortcuts, theme. `./install.sh --all` takes everything without asking,
 `./install.sh --help` lists the rest. It never needs your password. Run it again to update.
 
 ## Use
@@ -69,6 +71,7 @@ toggle | open | close | go "Tab/Name" | status | quit
 all on|off               the menu on every monitor, or only on one
 side on|off              the menu beside the windows instead of over them
 dock on|off|show         the NieR dock instead of COSMIC's
+notify on|off            NieR cards for notifications instead of COSMIC's
 lang <code>|system       en ru ja ko zh-Hans zh-Hant es it de, or the system's language
 pin on [monitor] | off   always on screen beside the windows, cannot be closed
 ```
@@ -79,7 +82,7 @@ pin on [monitor] | off   always on screen beside the windows, cannot be closed
 ./uninstall.sh
 ```
 
-This gives COSMIC its dock, launcher and shortcuts back, and the look it had if you want. Your tasks and settings stay in
+This gives COSMIC its dock, notifications, launcher and shortcuts back, and the look it had if you want. Your tasks and settings stay in
 `~/.local/share/nier-cosmic/data`.
 
 ## Good to know
@@ -89,6 +92,10 @@ This gives COSMIC its dock, launcher and shortcuts back, and the look it had if 
   Among system packages only `apt` is supported.
 - Only maximized windows fill the frame; COSMIC does not let other programs place windows freely.
 - That maximized windows follow the frame relies on how COSMIC 1.12 behaves. A COSMIC update may change it.
+- With the NieR notifications COSMIC's panel restarts once when they are turned on or off and at every login: COSMIC's own
+  service has to let go of them first. The bell in the panel stays empty meanwhile. The list is kept in memory only and is
+  gone after a restart of the menu. "Do not disturb" is the same switch as COSMIC's. If the menu does not run, nobody shows
+  notifications; `nier-menu notify off` hands them back.
 - The Quickshell bundle is not updated by your system, but by running `./install.sh` of a newer version.
 - The menu and dock are always light, also when COSMIC is dark: the game has no other menu.
 - The translations were made by a language model, not by native speakers. Corrections are welcome, see
@@ -97,7 +104,7 @@ This gives COSMIC its dock, launcher and shortcuts back, and the look it had if 
 ## How it works
 
 The interface is QML on Quickshell. `menu/scripts/windows.py` lists and controls windows by speaking COSMIC's Wayland
-protocols directly, in plain Python. For the frame, the menu reserves the edges of the monitor as a panel would. What the
+protocols directly, in plain Python; `menu/scripts/notify.py` does the same with D-Bus for the notifications. For the frame, the menu reserves the edges of the monitor as a panel would. What the
 look is based on is written down in [docs/references.md](docs/references.md).
 
 ## Credits and licence

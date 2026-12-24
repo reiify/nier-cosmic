@@ -8,7 +8,9 @@ import QtQuick
 //  interval      : refresh every N ms (0 = only when opened)
 //  rows          : static [key, value] rows          calendar : show the month
 //  input         : { placeholder, cmd }   Enter runs cmd + [text]
+//  notices       : show the list of notifications
 //  actions       : { label, cmd, term?, quiet?, confirm? } | { label, page } (COSMIC Settings page) | { label, entry } (app)
+//                  | { label, call } (a function of the menu)
 QtObject {
     id: root
     readonly property string home: Quickshell.env("HOME")
@@ -63,6 +65,13 @@ QtObject {
             { label: "Open Folder", cmd: ["sh", "-c", "mkdir -p \"$HOME/Notes\"; exec xdg-open \"$HOME/Notes\""] } ] }),
         "Missions/Claude": { rows: [["ASSISTANT", "Claude Code"], ["OPENS IN", "COSMIC Terminal"]],
             actions: [{ label: "Open Claude", cmd: ["claude"], term: true }] },
+
+        "Communication/Notifications": !Registry.notify
+            ? { rows: [["SHOWN BY", "COSMIC"]], actions: [{ label: "Use NieR Notifications", cmd: [Quickshell.shellPath("nier-menu"), "notify", "on"] }] }
+            : { notices: true, rows: Notices.other !== "" ? [["SHOWN BY", Notices.other]] : [], actions: [
+                { label: Notices.quiet ? "Show New Ones Again" : "Do Not Disturb", call: () => Notices.setQuiet(!Notices.quiet) },
+                { label: "Clear All", call: () => Notices.clear() },
+                { label: "Use COSMIC Notifications", cmd: [Quickshell.shellPath("nier-menu"), "notify", "off"] }] },
 
         "Console/Terminal": { rows: [["EMULATOR", "COSMIC Terminal"], ["SHELL", String(Quickshell.env("SHELL")).replace(/^.*\//, "")]],
             actions: [{ label: "Open Terminal", cmd: ["cosmic-term"] }, { label: "Open Root Terminal", cmd: ["sudo", "-i"], term: true }] },

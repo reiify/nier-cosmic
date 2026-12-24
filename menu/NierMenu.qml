@@ -64,7 +64,7 @@ FocusScope {
     // ---- menus -------------------------------------------------------------------------
     // a sub-function that only lists apps of some categories is left out while there are none
     readonly property var basePages: Pages.list.map(p => {
-        var all = p.subs.filter(s => (!s.need || Panes.have[s.need]) && (!s.cat || Panes.appsOf(s.cat, s.not).length > 0) && !((pinned || Registry.dock) && s.name === "Close Interface"))
+        var all = p.subs.filter(s => (!s.need || Panes.have[s.need]) && (!s.cat || Panes.appsOf(s.cat, s.not).length > 0) && !((pinned || Registry.dock || Registry.notify) && s.name === "Close Interface"))
         return { icon: p.icon, label: p.label, subtitle: p.subtitle, purpose: p.purpose, all: all, subs: Registry.arrange(p.label, all) }
     })
     // the open windows: a tab of its own just before Logout
@@ -335,7 +335,7 @@ FocusScope {
         id: tabs
         inset: root.inset
         entries: root.tabEntries
-        badges: ({ "Windows": Windows.entries.length })
+        badges: ({ "Windows": Windows.entries.length, "Communication": Notices.missed.length })
         current: root.page
         onPicked: index => { root.touched = true; root.page = index; keys.forceActiveFocus() }
         anchors { left: parent.left; right: parent.right; leftMargin: Theme.frameMargin; rightMargin: Theme.frameMargin }

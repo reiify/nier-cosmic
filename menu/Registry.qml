@@ -17,6 +17,7 @@ QtObject {
     property string lang: ""             // language of the menu, "" = the system's (nier-menu lang)
     property bool all: false              // a menu on every monitor instead of one
     property bool dock: false             // the dock at the bottom of every monitor (nier-menu dock on|off)
+    property bool notify: false           // NieR cards for notifications instead of COSMIC's (nier-menu notify on|off)
     property var dockApps: []             // desktop entry ids kept in the dock
 
     // the file is watched: an edit made outside the shell is picked up (instead of being overwritten by the
@@ -53,6 +54,7 @@ QtObject {
             all = d.all === true
             lang = d.lang || ""
             dock = d.dock === true
+            notify = d.notify === true
             dockApps = d.dockApps || []
         } catch (e) {}
     }
@@ -60,7 +62,7 @@ QtObject {
     // written through the FileView itself: atomic, and in order (separate writer processes could finish out of order
     // and an older state would win). lastText makes the watcher ignore our own write.
     function save() {
-        lastText = JSON.stringify({ hidden: hidden, removed: removed, order: order, side: side, screen: screen, pinned: pinned, lang: lang, all: all, dock: dock, dockApps: dockApps })
+        lastText = JSON.stringify({ hidden: hidden, removed: removed, order: order, side: side, screen: screen, pinned: pinned, lang: lang, all: all, dock: dock, notify: notify, dockApps: dockApps })
         ownTexts = ownTexts.concat([lastText]).slice(-32)
         store.waitForJob()                  // a write still in progress would swallow this one (tested: quick ▲/▼ clicks)
         store.setText(lastText)

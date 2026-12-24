@@ -43,7 +43,7 @@ PanelWindow {
     }
     readonly property string line1: hoverItem ? hoverItem.name : hoverText !== "" ? Tr.t(hoverText) : Tr.t("Dock")
     readonly property string line2: {
-        if (hoverText !== "") return hoverText === "Menu" ? Tr.t("Open the NieR menu") : Tr.t("Every workspace at a glance")
+        if (hoverText !== "") return hoverText === "Menu" ? (Notices.missed.length > 0 ? Tr.row(Notices.missed.length + (Notices.missed.length === 1 ? " notification" : " notifications")) : Tr.t("Open the NieR menu")) : Tr.t("Every workspace at a glance")
         if (!hoverItem) return Tr.t("Select an application.")
         var n = DockModel.windowsOf(hoverItem.key).length
         return n === 0 ? Tr.t("Click to start") : Tr.row(n + (n === 1 ? " window" : " windows"))
@@ -78,7 +78,7 @@ PanelWindow {
                 id: row
                 x: 28; y: 9
                 spacing: dock.gap
-                DockItem { id: first; glyph: "\uf0c9"; active: Session.shown; onClicked: Session.shown ? Session.hide() : Session.open(); onHoveredChanged: dock.under(first, "Menu", null) }
+                DockItem { id: first; glyph: "\uf0c9"; count: Notices.missed.length; active: Session.shown; onClicked: Session.shown ? Session.hide() : Session.open(); onHoveredChanged: dock.under(first, "Menu", null) }
                 Rectangle { width: 1; height: 42; color: Theme.inkSoft; opacity: 0.6 }
                 Repeater {
                     model: DockModel.items

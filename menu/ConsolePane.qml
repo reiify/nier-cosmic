@@ -21,7 +21,7 @@ Item {
     readonly property bool slim: width < 380
     readonly property real actsFull: actions.length > 0 ? actions.length * 38 - 10 : 0
     // the buttons may take what the rows leave, and at least 60 % of the panel when both are long
-    readonly property real actsH: Math.min(actsFull, Math.max(root.height * 0.6, root.height - 60 - shownRows.length * rowH - (hasInput ? 40 : 0)))
+    readonly property real actsH: Math.min(actsFull, Math.max(root.height * 0.6, root.height - 60 - (spec.notices ? 160 : 0) - shownRows.length * rowH - (hasInput ? 40 : 0)))
     property bool backable: false            // it stands in the place of the list: its title leads back there
     signal back()
     signal hideSub()                         // the "-" in the title bar: take this sub-function out of its menu
@@ -392,10 +392,20 @@ Item {
         y: head.height + 24
     }
 
+    // ---- notifications (the Notifications sub-function) ----
+    NoticeBox {
+        id: noticeBox
+        visible: root.spec.notices === true
+        y: flick.y + flick.height
+        width: parent.width
+        room: Math.max(0, root.height - y - root.actsH - 12)
+        onOpened: root.launched()
+    }
+
     // ---- text field + actions ------------------------------------------------------------
     Column {
         id: lower
-        y: Math.max(flick.y + flick.height, calBox.visible ? calBox.y + calBox.height + 20 : 0) + ((root.hasInput || root.actions.length > 0) ? 12 : 0)
+        y: Math.max(flick.y + flick.height, calBox.visible ? calBox.y + calBox.height + 20 : 0, noticeBox.visible ? noticeBox.y + noticeBox.height : 0) + ((root.hasInput || root.actions.length > 0) ? 12 : 0)
         width: parent.width
         spacing: 10
         height: (root.hasInput ? 30 : 0) + root.actsH + (root.hasInput && root.actions.length > 0 ? 10 : 0)
@@ -444,6 +454,7 @@ Item {
                             if (a.confirm && !btn.armed) { btn.armed = true; disarm.restart(); return }
                             btn.armed = false
                             if (a.quitMenu) root.quitMenu()
+                            else if (a.call) a.call()
                             else if (a.restoreKey !== undefined) root.restoreSub(a.restoreKey)
                             else if (a.entry) root.openEntry(a.entry)
                     else if (a.win) root.windowAction(a.win, a.id)

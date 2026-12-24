@@ -10,6 +10,8 @@ To try a change: edit the files in `menu/`, run `menu/install.sh`; the running m
 - `menu/scripts/` prints the rows of the panels: `key<TAB>value[<TAB>percent[<TAB>click command]]`. Text that comes from
   outside goes through `row`, and through `q` when it ends up in a click command.
 - `menu/scripts/windows.py` talks to COSMIC about windows. It needs nothing but Python.
+- `menu/scripts/notify.py` is the notification service, also in plain Python. Try changes to it on a bus of its own
+  (`dbus-run-session`), not on the desktop you work on.
 - Programs are started through `Panes.host(...)`, so that they do not inherit the environment Quickshell needs.
 - An entry or button that needs a program which may be missing gets `need`.
 - Texts are English in the source and go through `Tr.t("...")`, or `Tr.row(...)` when a script prints them. `menu/i18n/check.py`

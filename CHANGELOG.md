@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Notifications as cards in the style of the game's message windows, instead of COSMIC's: `nier-menu notify on`, or the entry
+  Notifications under Communication, which also lists the missed ones. Off by default
+
 ## 0.2.0 - 2026-12-24
 
 - The menu and the dock speak Russian, Japanese, Korean, Chinese (simplified and traditional), Spanish, Italian and German:

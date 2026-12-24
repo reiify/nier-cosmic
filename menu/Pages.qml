@@ -29,6 +29,7 @@ QtObject {
           subs: [
             { name: "Messages", desc: "Messaging applications", cat: ["InstantMessaging", "Chat"] },
             { name: "Email", desc: "Email applications", cat: ["Email"] },
+            { name: "Notifications", desc: "What the applications reported" },
             { name: "Network Apps", desc: "Remote access, VPN and other network applications", cat: ["Network"],
               not: ["WebBrowser", "InstantMessaging", "Chat", "Email", "Game", "PackageManager"] } ] },
         { icon: "\uf120", label: "Console", subtitle: "OPERATOR TERMINAL / SYSTEM UTILITIES",

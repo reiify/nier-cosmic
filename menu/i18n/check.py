@@ -20,7 +20,7 @@ add("line under a tab's title, capitals", [un(x) for x in re.findall(r"subtitle:
 add("second line under a tab's title", [un(x) for x in re.findall(r"purpose: " + Q, pages + nier)])
 add("entries of the list on the left, at most about 22 letters", [un(x) for x in re.findall(r"name: " + Q, pages)] + ["Overview"])
 add("description of an entry, one line at the bottom, at most about 50 letters", [un(x) for x in re.findall(r"desc: " + Q, pages + nier)])
-add("buttons, at most about 40 letters", [un(x) for x in re.findall(r"(?:label: |quiet\(|page\(|hold\(|sure\()" + Q, panes)] + [un(x) for x in re.findall(r"act\(" + Q, nier)] + ["Use the COSMIC Dock", "Use the NieR Dock"])
+add("buttons, at most about 40 letters", [un(x) for x in re.findall(r"(?:label: |quiet\(|page\(|hold\(|sure\()" + Q, panes)] + [un(x) for x in re.findall(r"act\(" + Q, nier)] + ["Use the COSMIC Dock", "Use the NieR Dock", "Do Not Disturb", "Show New Ones Again"])
 add("placeholder of a text field", [un(x) for x in re.findall(r"placeholder: " + Q, panes)])
 code = "".join(f.read_text(encoding="utf-8") for f in sorted(menu.glob("*.qml")))
 add("interface", [un(x) for x in re.findall(r"Tr\.t\(" + Q + r"\)", code)] + re.findall(r'\["[^"]*", "([A-Z]+)"\]', nier) + ["WINDOW", "CLOSE", "Menu", "Workspaces"])
@@ -28,19 +28,19 @@ add("state of a window", ["active", "minimized", "full screen", "maximized", "ot
 
 rows = []
 for block in re.findall(r"rows: \[(\[.*?\])\]", panes): rows += [un(x) for x in re.findall(Q, block)]
-rows += re.findall(r'\["([A-Z][A-Z ]+)", ', nier) + ["NO OPEN WINDOWS", "HIDDEN"]
+rows += re.findall(r'\["([A-Z][A-Z ]+)", ', nier) + ["NO OPEN WINDOWS", "NO NOTIFICATIONS", "HIDDEN"]
 sh = "".join(f.read_text(encoding="utf-8") for f in sorted((menu / "scripts").glob("*.sh")))
 for k, v in re.findall(r'\brow "([^"$]+)"(?: "([^"$]*)")?', sh): rows += [k, v]
 rows += re.findall(r"printf '([A-Z][A-Z /]+)\\t", sh) + [x.strip() for x in re.findall(r'print "( *[A-Z][A-Z .]+)\\t', sh)]
 rows += ["SWAP", "OWN SHORTCUTS", "CPU TEMP", "GPU TEMP", "BROWSER", "TEXT", "IMAGES", "VIDEO", "MUSIC", "TO DO", "DONE", "SPEED", "Games folder"]
-skip = {"ENTER", "ESC", "Claude Code", "OS", "CPU", "GPU", "BIOS", "FLATPAK", "SNAP", "UNKNOWN TOPIC", "RESOLV.CONF"}
+skip = {"ENTER", "ESC", "Claude Code", "OS", "CPU", "GPU", "BIOS", "FLATPAK", "SNAP", "UNKNOWN TOPIC", "RESOLV.CONF", "COSMIC"}
 add("rows of the information panel: name on the left in capitals, value on the right in small letters; both short", [r for r in rows if r not in skip])
 add("values that the system's tools print", ["yes", "no", "on", "off", "none", "unknown", "unavailable", "enabled", "disabled", "active", "inactive", "running", "connected",
     "disconnected", "full", "limited", "Playing", "Paused", "Stopped", "CONNECTED", "paired", "REMOVED", "idle", "(enabled)", "(disabled)", "Balanced", "Battery",
     "Performance", "balanced", "power-saver", "performance", "charging", "discharging", "fully-charged", "state", "percentage", "capacity", "time to empty", "time to full",
     "LOCAL TIME", "UNIVERSAL TIME", "RTC TIME", "TIME ZONE", "SYSTEM CLOCK SYNCHRONIZED", "NTP SERVICE", "RTC IN LOCAL TZ", "SYSTEM LOCALE", "X11 LAYOUT", "SERVERS", "DOMAIN", "CURRENT",
     "every entry is shown", "up to date", "COSMIC dock", "NieR dock, on every monitor", "PAPER", "PLATE", "INK", "INK SOFT", "ACCENT", "FONT"])
-add("with a number: {} stands for it and must stay; the singular is used with 1", ["{} item", "{} items", "{} window", "{} windows", "{} entry", "{} entries", "{} package", "{} packages",
+add("with a number: {} stands for it and must stay; the singular is used with 1", ["{} item", "{} items", "{} window", "{} windows", "{} entry", "{} entries", "{} notification", "{} notifications", "{} package", "{} packages",
     "{} security", "{} app", "{} apps", "{} minute", "{} minutes", "{} hour", "{} hours", "{} day", "{} days", "{} week", "{} weeks", "today {}", "SESSION {}", "{}% (muted)"])
 every = [s for g in groups.values() for s in g]
 
