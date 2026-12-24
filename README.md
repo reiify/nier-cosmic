@@ -34,6 +34,9 @@ with one command.
 - **Theme.** Colours, fonts, terminal colours and a wallpaper for COSMIC itself. Your current look is saved first.
 - **Login screen.** If you want it, in place of COSMIC's: see [below](#login-screen).
 
+For the terminal in the same style there is [nier-fastfetch](https://github.com/reiify/nier-fastfetch): fastfetch with the YoRHa
+emblem.
+
 ## Requirements
 
 - COSMIC. Made and tested on **Pop!_OS 24.04 with COSMIC 1.12**; other distributions with COSMIC should work but are untested.
