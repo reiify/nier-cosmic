@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Status line in the menu, beside the clock: keyboard layout (a click switches it), network, volume (the wheel changes it),
+  battery, and in red when a program uses the microphone or a camera
+- The dock shows time, keyboard layout, date and battery instead of "Select an application"
+- The page Microphone names the programs that use the microphone or a camera
+
 ## 0.3.1 - 2026-12-24
 
 - The theme also covers COSMIC's dark mode, with the same colours; the dark look you had is saved with the rest

@@ -34,6 +34,8 @@ PanelWindow {
     onShouldChanged: should ? (leave.stop(), out = true) : leave.restart()
     Timer { id: leave; interval: dock.menuUp ? 0 : 450; onTriggered: dock.out = dock.should }
 
+    SystemClock { id: clock; precision: SystemClock.Minutes; enabled: dock.out }
+
     property var hoverItem: null
     property string hoverText: ""
     property real hoverAt: 0
@@ -41,10 +43,10 @@ PanelWindow {
         if (it.hovered) { hoverAt = it.mapToItem(all, it.width / 2, 0).x; hoverText = text; hoverItem = item }
         else if (item ? hoverItem === item : hoverText === text) { hoverText = ""; hoverItem = null }
     }
-    readonly property string line1: hoverItem ? hoverItem.name : hoverText !== "" ? Tr.t(hoverText) : Tr.t("Dock")
+    readonly property string line1: hoverItem ? hoverItem.name : hoverText !== "" ? Tr.t(hoverText) : ""
     readonly property string line2: {
         if (hoverText !== "") return hoverText === "Menu" ? (Notices.missed.length > 0 ? Tr.row(Notices.missed.length + (Notices.missed.length === 1 ? " notification" : " notifications")) : Tr.t("Open the NieR menu")) : Tr.t("Every workspace at a glance")
-        if (!hoverItem) return Tr.t("Select an application.")
+        if (!hoverItem) return ""
         var n = DockModel.windowsOf(hoverItem.key).length
         return n === 0 ? Tr.t("Click to start") : Tr.row(n + (n === 1 ? " window" : " windows"))
     }
@@ -116,6 +118,39 @@ PanelWindow {
                         text: dock.line2
                         color: Theme.inkSoft
                         font.family: Theme.font; font.pixelSize: Theme.smallFontSize
+                    }
+                    // the pointer is on nothing: time, keyboard layout, date, battery
+                    Row {
+                        visible: dock.line1 === ""
+                        x: 8; y: 1
+                        height: 20
+                        spacing: 9
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: Qt.formatDateTime(clock.date, "HH:mm")
+                            color: Theme.ink
+                            font.family: Theme.font; font.pixelSize: Theme.fontSize + 2; font.bold: true; font.letterSpacing: 2
+                        }
+                        LayoutKey { anchors.verticalCenter: parent.verticalCenter }
+                        Text {
+                            visible: Status.busy
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: (Status.mic.length > 0 ? Status.micSign + " " : "") + (Status.camera.length > 0 ? Status.cameraSign : "")
+                            color: Theme.accent
+                            font.family: Theme.font; font.pixelSize: 17
+                        }
+                    }
+                    Row {
+                        visible: dock.line1 === ""
+                        x: 8; y: 24
+                        spacing: 9
+                        Text { text: Status.day(clock.date); color: Theme.inkSoft; font.family: Theme.font; font.pixelSize: Theme.smallFontSize }
+                        Text {
+                            visible: Status.battery !== null && !Status.battery.plugged
+                            text: Status.battery ? Status.battery.level + "%" : ""
+                            color: Status.low ? Theme.accent : Theme.inkSoft
+                            font.family: Theme.font; font.pixelSize: Theme.smallFontSize
+                        }
                     }
                 }
             }

@@ -253,6 +253,15 @@ FocusScope {
             onClicked: root.setSide(!root.side)
         }
     }
+    StatusLine {
+        id: status
+        // up to the clock, or to the search where the clock has no room
+        room: chips.x - 24 - (chips.x > root.width / 2 + 75 && search.x + search.width < root.width / 2 - 75 ? root.width / 2 + 85 : search.x + search.width + 24)
+        anchors.right: chips.left
+        anchors.rightMargin: chips.width > 0 || closeChip.visible ? 24 : 0
+        y: Theme.frameMargin + Theme.pad
+        onGo: key => { root.goTo(key); keys.forceActiveFocus() }
+    }
     ChipButton {
         id: closeChip
         anchors.right: parent.right

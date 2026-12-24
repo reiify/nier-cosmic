@@ -160,6 +160,8 @@ mic)
   p=$(pactl get-source-volume @DEFAULT_SOURCE@ 2>/dev/null | grep -o '[0-9]*%' | head -1 | tr -d %)
   if [ -n "$p" ]; then m=$(pactl get-source-mute @DEFAULT_SOURCE@ | awk '{print $2}'); row "INPUT VOLUME" "${p}%$([ "$m" = yes ] && echo ' (muted)')" "$p"; else row "INPUT" "no input device"; fi
   row "DEVICE" "$(pactl get-default-source 2>/dev/null)"
+  python3 -I "$(dirname "$0")/status.py" users 2>/dev/null | while IFS="$TAB" read -r k n; do
+    if [ "$k" = mic ]; then row "MICROPHONE IN USE BY" "$n"; else row "CAMERA IN USE BY" "$n"; fi; done
   ;;
 battery)
   b=$(upower -e 2>/dev/null | grep -i battery | head -1)

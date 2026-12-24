@@ -11,6 +11,7 @@ QtObject {
     // the same windows, but changed only when one opens or closes: menus built from it do not flicker with every title
     property var entries: []              // [{ id, name }]
     property string lastActive: ""        // COSMIC marks no window as active while the menu has the keyboard
+    property int layout: -1               // the keyboard layout in use, counted from 0
     signal opened(string id)
 
     readonly property var names: ({ "com.anthropic.Claude": "Claude" })
@@ -38,6 +39,7 @@ QtObject {
     function accept(line) {
         var d
         try { d = JSON.parse(line) } catch (e) { return }
+        if (d.layout !== undefined) { layout = d.layout; return }
         var before = {}, first = !root.ready
         list.forEach(w => { if (w.output !== "") before[w.id] = true })
         list = d.windows

@@ -16,6 +16,9 @@ with one command.
 
 - **Menu.** Ten tabs with your applications by category, files, network, sound, power, updates, COSMIC's settings pages and
   the open windows. Entries that need a program you do not have are left out.
+- **Status line.** Beside the clock: keyboard layout, network, volume, battery, and in red when a program uses the microphone or
+  a camera. A click switches the layout or opens the page about it, the wheel over the volume changes it. With the menu closed
+  the dock shows time, layout, date and battery.
 - **Search.** Start typing: applications, entries, windows. `12*(3+4)` and `10 km to mi` calculate, `> command` runs in a
   terminal.
 - **Beside the windows.** The menu can stay on screen while maximized windows fill the frame on its right.
@@ -93,8 +96,8 @@ This gives COSMIC its dock, top panel, notifications, launcher and shortcuts bac
   Among system packages only `apt` is supported.
 - Only maximized windows fill the frame; COSMIC does not let other programs place windows freely.
 - That maximized windows follow the frame relies on how COSMIC 1.12 behaves. A COSMIC update may change it.
-- `nier-menu panel off` takes COSMIC's top panel away, also from Configuration, Panel & Dock. With it go the tray icons, the
-  keyboard layout and camera indicators, and every applet, also those that a shortcut opens. The installer does not offer it.
+- `nier-menu panel off` takes COSMIC's top panel away, also from Configuration, Panel & Dock. With it go the tray icons
+  and every applet, also those that a shortcut opens. The installer does not offer it.
 - With the NieR notifications COSMIC's panel restarts once when they are turned on or off and at every login: COSMIC's own
   service has to let go of them first. The bell in the panel stays empty meanwhile. The list is kept in memory only and is
   gone after a restart of the menu. "Do not disturb" is the same switch as COSMIC's. If the menu does not run, nobody shows

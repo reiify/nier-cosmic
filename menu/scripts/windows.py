@@ -6,13 +6,16 @@ windows.py watch   prints one JSON line at every change and reads commands from 
                    activate|close|maximize|unmaximize|minimize|unminimize|unfullscreen <id>
                    fullscreen <id> <output>
                    place <id> <output>     bring the window to that monitor and maximize it there
-Protocols: ext-foreign-toplevel-list-v1, cosmic-toplevel-info v3, cosmic-toplevel-management v4, ext-workspace-v1.
+                   layout <number>         switch to that keyboard layout, from 0
+                   and {"layout": number} whenever the keyboard layout changes
+Protocols: ext-foreign-toplevel-list-v1, cosmic-toplevel-info v3, cosmic-toplevel-management v4, ext-workspace-v1,
+cosmic-keyboard-layout v1.
 """
 import json, os, selectors, socket, struct, sys, time
 
 STATES = ("maximized", "minimized", "activated", "fullscreen", "sticky")
 WANTED = {"wl_seat": 1, "wl_output": 4, "ext_foreign_toplevel_list_v1": 1, "zcosmic_toplevel_info_v1": 3,
-          "zcosmic_toplevel_manager_v1": 4, "ext_workspace_manager_v1": 1}
+          "zcosmic_toplevel_manager_v1": 4, "ext_workspace_manager_v1": 1, "zcosmic_keyboard_layout_manager_v1": 1}
 
 
 class Args:
@@ -38,6 +41,7 @@ class Client:
         self.groups = {}                   # workspace group -> {"outputs": set, "spaces": set}
         self.spaces = {}                   # workspace -> state bits
         self.synced = set()
+        self.keyboard, self.layout = 0, -1   # the object that knows the keyboard layout, and which one it is
         self.registry = self.new("wl_registry"); self.send(1, 1, self.registry)
         self.roundtrip()                   # globals
         for need in ("ext_foreign_toplevel_list_v1", "zcosmic_toplevel_info_v1", "zcosmic_toplevel_manager_v1", "wl_seat"):
@@ -82,6 +86,11 @@ class Client:
                     else: self.bound[iface] = o
             else:
                 for o in [o for o, d in self.outputs.items() if d["global"] == name]: del self.outputs[o]; self.dirty = True
+        elif kind == "wl_seat":
+            if op == 0 and a.u() & 2 and not self.keyboard and "zcosmic_keyboard_layout_manager_v1" in self.bound:
+                k = self.new("wl_keyboard"); self.send(obj, 1, k)
+                self.keyboard = self.new("zcosmic_keyboard_layout_v1"); self.send(self.bound["zcosmic_keyboard_layout_manager_v1"], 0, self.keyboard, k)
+        elif kind == "zcosmic_keyboard_layout_v1": self.layout = a.u()
         elif kind == "wl_output":
             if op == 4 and obj in self.outputs: self.outputs[obj]["name"] = a.s(); self.dirty = True
         elif kind == "ext_foreign_toplevel_list_v1":
@@ -150,6 +159,9 @@ class Client:
     def find(self, ident): return next((w for w in self.windows.values() if w["id"] == ident), None)
     def command(self, line):
         p = line.split()
+        if len(p) == 2 and p[0] == "layout" and p[1].isdigit():
+            if self.keyboard: self.send(self.keyboard, 0, int(p[1]))
+            return
         w = self.find(p[1]) if len(p) >= 2 else None
         if not w: return
         m, h, seat = self.bound["zcosmic_toplevel_manager_v1"], w["cosmic"], self.bound["wl_seat"]
@@ -180,9 +192,10 @@ def main():
     while time.monotonic() < end and any(not w["outputs"] for w in c.windows.values()): time.sleep(.03); c.roundtrip()
     if mode == "list": print(json.dumps(c.snapshot(), ensure_ascii=False, indent=1)); return
     sel = selectors.DefaultSelector(); sel.register(c.sock, selectors.EVENT_READ, "wl"); sel.register(0, selectors.EVENT_READ, "in")
-    last, sent, pending = None, 0.0, b""
+    last, sent, pending, layout = None, 0.0, b"", -1
     c.dirty = True
     while True:
+        if c.layout != layout: layout = c.layout; print(json.dumps({"layout": layout}), flush=True)
         if c.dirty and time.monotonic() - sent >= .06:                 # at most ~16 lines a second while a window is dragged
             c.dirty = False; sent = time.monotonic(); text = json.dumps(c.snapshot(), ensure_ascii=False)
             if text != last: last = text; print(text, flush=True)
