@@ -36,11 +36,12 @@ ShellRoot {
         function side(on: string): void { if (!Registry.pinned) Session.current().setSide(on === "on") }
         function all(on: string): void { Session.setAll(on === "on") }
         function dock(on: string): void { Registry.dock = on === "on"; Registry.save() }
+        function lang(code: string): void { Registry.lang = code === "system" ? "" : code; Registry.save() }
         function peek(): void { Session.peekDock() }
         function keyboard(output: string): void { Session.keyOutput = output }
         function window(action: string, id: string): void { Session.current().windowAction(action, id) }
         function state(): string { return Session.views.map(v => JSON.stringify(v.state())).join("\n") }
         function keys(): string { return Session.current().allKeys().join("\n") }
-        function find(text: string): string { return Session.current().searchResults(text).map(r => r.kind + "\t" + r.name + "\t" + r.loc).join("\n") }
+        function find(text: string): string { return Session.current().searchResults(text).map(r => r.kind + "\t" + (r.shown || r.name) + "\t" + r.loc).join("\n") }
     }
 }

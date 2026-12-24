@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 - 2026-12-24
+
+- The menu and the dock speak Russian, Japanese, Korean, Chinese (simplified and traditional), Spanish, Italian and German:
+  the system's language, or one picked in Configuration, Menu Language
+- The search finds entries by their translated and their English names
+- The calendar uses the month names and the first day of the week of the language
+
 ## 0.1.0 - 2026-12-24
 
 First version, made and tested on Pop!_OS 24.04 with COSMIC 1.12.

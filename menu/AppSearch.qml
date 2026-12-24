@@ -27,12 +27,15 @@ QtObject {
         for (var t = 0; t < pages.length; t++) {
             var pg = pages[t]
             if (pg.subs.length === 0) continue
-            var rt = rank(pg.label, nq)
-            if (rt >= 0) found.push({ name: pg.label, key: pg.label + "/" + pg.subs[0].name, loc: "menu", kind: "menu", rank: rt })
+            // by the shown name or the English one; other scripts say much with few signs, so two are enough for the description
+            var best = s => { var a = rank(Tr.t(s), nq), b = rank(s, nq); return a < 0 ? b : b < 0 ? a : Math.min(a, b) }
+            var long = nq.length >= 3 || (nq.length >= 2 && /[^\u0000-\u052f]/.test(nq))
+            var rt = best(pg.label)
+            if (rt >= 0) found.push({ name: pg.label, shown: Tr.t(pg.label), key: pg.label + "/" + pg.subs[0].name, loc: "menu", kind: "menu", rank: rt })
             for (var u = 0; u < pg.subs.length; u++) {
-                var sb = pg.subs[u], rs = rank(sb.name, nq)
-                if (rs < 0 && nq.length >= 3 && rank(sb.desc, nq) >= 0) rs = 4
-                if (rs >= 0) found.push({ name: sb.name, key: pg.label + "/" + sb.name, loc: pg.label, kind: "function", rank: rs })
+                var sb = pg.subs[u], rs = sb.raw ? rank(sb.name, nq) : best(sb.name)
+                if (rs < 0 && long && best(sb.desc) >= 0) rs = 4
+                if (rs >= 0) found.push({ name: sb.name, shown: sb.raw ? sb.name : Tr.t(sb.name), key: pg.label + "/" + sb.name, loc: pg.label, kind: "function", rank: rs })
             }
         }
         var order = { app: 0, function: 1, menu: 2 }

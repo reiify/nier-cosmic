@@ -36,7 +36,7 @@ todo)
   n=0; open=0
   while IFS= read -r l; do
     n=$((n+1))
-    case "$l" in "[x] "*) st="DONE";; *) st="OPEN"; open=$((open+1));; esac
+    case "$l" in "[x] "*) st="DONE";; *) st="TO DO"; open=$((open+1));; esac
     row "${l#??? }" "$st" "" "sh $(q "$(dirname "$0")/todo.sh") toggle $n"
   done < "$D/todo.txt"
   [ "$n" = 0 ] && row "NO ACTIVE TASKS" ""
@@ -88,7 +88,7 @@ bluetooth)
   ;;
 ethernet)
   nmcli -t -f DEVICE,TYPE,STATE,CONNECTION dev status | awk -F: '$2=="ethernet" && $3!~/unmanaged/ {printf "%s\t%s %s\t\t\n",$1,$3,$4}'
-  for d in /sys/class/net/*; do [ "$(cat "$d/type" 2>/dev/null)" = 1 ] && [ -d "$d/device" ] && [ ! -d "$d/wireless" ] && row "${d##*/} SPEED" "$(cat "$d/speed" 2>/dev/null) Mb/s"; done
+  for d in /sys/class/net/*; do [ "$(cat "$d/type" 2>/dev/null)" = 1 ] && [ -d "$d/device" ] && [ ! -d "$d/wireless" ] && row "SPEED" "${d##*/}  $(cat "$d/speed" 2>/dev/null) Mb/s"; done
   ;;
 vpn)
   v=$(nmcli -t -f NAME,TYPE,DEVICE con show --active | awk -F: '$2~/vpn|wireguard/ {printf "%s\t%s\t\t\n",$1,$2}')
@@ -138,7 +138,7 @@ nearby)
   ip -4 neigh | grep -v -E 'FAILED|docker' | awk '{printf "%s\t%s %s\t\t\n",$1,$5,$6}' | head -14 | grep . || row "NO DEVICES SEEN" ""
   ;;
 datausage)
-  awk '/:/ && $1!~/lo:/ {gsub(":","",$1); printf "%s %s %s\n",$1,$2,$10}' /proc/net/dev | while read -r i rx tx; do [ "$rx" -gt 0 ] && row "$i" "down $(human $rx)  up $(human $tx)"; done
+  awk '/:/ && $1!~/lo:/ {gsub(":","",$1); printf "%s %s %s\n",$1,$2,$10}' /proc/net/dev | while read -r i rx tx; do [ "$rx" -gt 0 ] && row "$i" "↓ $(human $rx)  ↑ $(human $tx)"; done
   ;;
 theme)
   row "COLOR SCHEME" "$(gsettings get org.gnome.desktop.interface color-scheme | tr -d "'")"

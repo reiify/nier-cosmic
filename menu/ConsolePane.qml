@@ -8,6 +8,7 @@ import QtQuick
 Item {
     id: root
     property string name
+    property bool rawName: false             // a window's name, not one of the menu's
     property var spec: ({})
 
     property var rows: []            // [[key, value, pct, click]]
@@ -155,7 +156,7 @@ Item {
         Text {
             x: 12
             anchors.verticalCenter: parent.verticalCenter
-            text: (root.backable ? "\u2039 " : "") + root.name
+            text: (root.backable ? "\u2039 " : "") + (root.rawName ? root.name : Tr.t(root.name))
             color: Theme.paper
             font.family: Theme.font
             font.pixelSize: Theme.fontSize
@@ -181,7 +182,7 @@ Item {
             Text {
                 id: hideText
                 anchors.centerIn: parent
-                text: root.hideArmed ? "Hide?" : "\u2212"
+                text: root.hideArmed ? Tr.t("Hide?") : "\u2212"
                 color: Theme.paper
                 font.family: Theme.font
                 font.pixelSize: Theme.fontSize
@@ -288,7 +289,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         width: Math.min(implicitWidth, line.r[2] >= 0 && !root.slim ? parent.width * 0.42 - 16 : parent.width * (0.45))
                         elide: Text.ElideRight
-                        text: line.r[0]
+                        text: Tr.row(line.r[0])
                         color: line.fg
                         font.family: Theme.font
                         font.pixelSize: Theme.fontSize
@@ -319,7 +320,7 @@ Item {
                         width: line.r[2] >= 0 && !root.slim ? parent.width * 0.32 : Math.max(0, parent.width - key.width - (root.slim ? 28 : 40))
                         horizontalAlignment: Text.AlignRight
                         elide: Text.ElideRight
-                        text: line.r[1]
+                        text: Tr.row(line.r[1])
                         color: line.fg
                         font.family: Theme.font
                         font.pixelSize: Theme.fontSize
@@ -374,7 +375,7 @@ Item {
                 Text {
                     visible: field.text === "" && !field.activeFocus
                     anchors.verticalCenter: parent.verticalCenter
-                    text: root.spec.input ? root.spec.input.placeholder : ""
+                    text: root.spec.input ? Tr.t(root.spec.input.placeholder) : ""
                     color: Theme.inkSoft
                     font.family: Theme.font
                     font.pixelSize: Theme.fontSize
@@ -469,7 +470,10 @@ Item {
                         Text {
                             x: 30
                             anchors.verticalCenter: parent.verticalCenter
-                            text: btn.rmArmed ? ("Remove for good?  Click \u2212 again to confirm") : (btn.armed ? "Click again to confirm:  " + btn.modelData.label : btn.modelData.label)
+                            readonly property string label: btn.modelData.raw || btn.modelData.entry ? btn.modelData.label : Tr.t(btn.modelData.label)
+                            width: parent.width - x - 8
+                            fontSizeMode: Text.HorizontalFit; minimumPixelSize: 9
+                            text: btn.rmArmed ? Tr.t("Remove for good?  Click \u2212 again to confirm") : btn.armed ? Tr.t("Click again to confirm:") + "  " + label : label
                             color: btn.lit ? Theme.paper : Theme.ink
                             font.family: Theme.font
                             font.pixelSize: Theme.fontSize

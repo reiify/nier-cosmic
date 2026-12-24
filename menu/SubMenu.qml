@@ -5,6 +5,7 @@ import QtQuick
 Item {
     id: root
     property string title
+    property string beside: ""          // small after the title
     property string subtitle
     property string purpose
     property var items: []          // [{ name, desc }]
@@ -73,6 +74,17 @@ Item {
             font.pixelSize: Theme.titleSize
             font.letterSpacing: 3
         }
+    }
+
+    Text {
+        visible: root.beside !== ""
+        x: titleBox.width + 12
+        anchors.baseline: titleBox.top; anchors.baselineOffset: titleText.y + titleText.baselineOffset
+        text: "- " + root.beside
+        color: Theme.ink
+        font.family: Theme.font
+        font.pixelSize: Theme.fontSize + 3
+        font.letterSpacing: 1
     }
 
     Text {
@@ -181,9 +193,11 @@ Item {
 
                     Text {
                         x: 32
+                        width: row.width - 32 - (root.arranging ? 56 : 8)
+                        fontSizeMode: Text.HorizontalFit; minimumPixelSize: 9
                         anchors.verticalCenter: parent.verticalCenter
                         textFormat: Text.StyledText      // the (N) badge is bold
-                        text: row.modelData.name.replace(/&/g, "&amp;").replace(/</g, "&lt;") + (root.badges[row.modelData.name] > 0 ? "  <b>(" + root.badges[row.modelData.name] + ")</b>" : "")
+                        text: (row.modelData.raw ? row.modelData.name : Tr.t(row.modelData.name)).replace(/&/g, "&amp;").replace(/</g, "&lt;") + (root.badges[row.modelData.name] > 0 ? "  <b>(" + root.badges[row.modelData.name] + ")</b>" : "")
                         color: row.lit ? Theme.paper : Theme.ink
                         opacity: row.dim ? 0.5 : 1
                         font.family: Theme.font

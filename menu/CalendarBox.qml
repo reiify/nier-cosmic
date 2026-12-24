@@ -9,9 +9,10 @@ Item {
     property int viewMonth: today.getMonth()          // 0-11
     readonly property int cellW: 46
     readonly property int cellH: 30
-    readonly property var monthNames: ["January", "February", "March", "April", "May", "June", "July",
-                                       "August", "September", "October", "November", "December"]
-    readonly property var dayNames: ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]
+    // names and the first day of the week as the language has them
+    readonly property int firstDay: Tr.locale.firstDayOfWeek
+    readonly property var dayNames: [0, 1, 2, 3, 4, 5, 6].map(i => Tr.locale.standaloneDayName((firstDay + i) % 7, Locale.ShortFormat).substring(0, 3))
+    function monthName(m) { var n = Tr.locale.standaloneMonthName(m, Locale.LongFormat); return n.charAt(0).toUpperCase() + n.substring(1) }
 
     width: cellW * 7
     height: nav.height + 10 + names.height + grid.height + 14 + caption.height
@@ -26,7 +27,7 @@ Item {
     // the 6 weeks shown: the day number, whether it is in this month, whether it is today
     readonly property var days: {
         var first = new Date(viewYear, viewMonth, 1)
-        var start = new Date(viewYear, viewMonth, 1 - first.getDay())
+        var start = new Date(viewYear, viewMonth, 1 - (first.getDay() - firstDay + 7) % 7)
         var out = []
         for (var i = 0; i < 42; i++) {
             var d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i)
@@ -78,7 +79,7 @@ Item {
 
         Text {
             anchors.centerIn: parent
-            text: root.monthNames[root.viewMonth] + (root.viewYear !== root.today.getFullYear() ? " " + root.viewYear : "")
+            text: root.monthName(root.viewMonth) + (root.viewYear !== root.today.getFullYear() ? " " + root.viewYear : "")
             color: Theme.ink
             font.family: Theme.font
             font.pixelSize: Theme.fontSize + 2
@@ -149,7 +150,7 @@ Item {
         y: grid.y + grid.height + 14
         width: parent.width
         horizontalAlignment: Text.AlignHCenter
-        text: Qt.formatDate(root.today, "dddd d MMMM yyyy").toUpperCase()
+        text: root.today.toLocaleDateString(Tr.locale, Locale.LongFormat).toUpperCase()
         color: Theme.inkSoft
         font.family: Theme.font
         font.pixelSize: Theme.smallFontSize + 1

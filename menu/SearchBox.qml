@@ -44,7 +44,7 @@ Item {
 
         Text {
             visible: field.text === "" && !field.activeFocus
-            text: "SEARCH  ·  = CALC  ·  > RUN"
+            text: Tr.t("SEARCH  ·  = CALC  ·  > RUN")
             color: Theme.inkSoft
             font.family: Theme.font
             font.pixelSize: Theme.smallFontSize + 1
@@ -70,7 +70,7 @@ Item {
             visible: root.results.length === 0
             x: 12
             anchors.verticalCenter: parent.verticalCenter
-            text: "NO MATCH"
+            text: Tr.t("NO MATCH")
             color: Theme.inkSoft
             font.family: Theme.font
             font.pixelSize: Theme.smallFontSize + 1
@@ -104,7 +104,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         width: parent.width * 0.5
                         elide: Text.ElideRight
-                        text: row.modelData.name
+                        text: row.modelData.shown || row.modelData.name
                         color: row.lit ? Theme.paper : Theme.ink
                         font.family: Theme.font
                         font.pixelSize: Theme.fontSize
@@ -116,11 +116,11 @@ Item {
                         width: parent.width * 0.5 - 30
                         horizontalAlignment: Text.AlignRight
                         elide: Text.ElideLeft
-                        text: row.modelData.kind === "calc" ? "ENTER COPIES"
-                            : row.modelData.kind === "run" ? "RUN IN TERMINAL"
-                            : row.modelData.kind === "menu" ? "MENU"
-                            : row.modelData.kind === "function" ? "FUNCTION · " + row.modelData.loc.toUpperCase()
-                            : "APPLICATION"
+                        text: row.modelData.kind === "calc" ? Tr.t("ENTER COPIES")
+                            : row.modelData.kind === "run" ? Tr.t("RUN IN TERMINAL")
+                            : row.modelData.kind === "menu" ? Tr.t("MENU")
+                            : row.modelData.kind === "function" ? Tr.tab(row.modelData.loc).toUpperCase()
+                            : Tr.t("APPLICATION")
                         color: row.lit ? Theme.paper : Theme.inkSoft
                         font.family: Theme.font
                         font.pixelSize: Theme.smallFontSize

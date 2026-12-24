@@ -41,7 +41,7 @@ blank
 # security first, then by name; what would be removed is said at the top of the list
 grep '^R' "$T/pkgs" | while IFS="$TAB" read -r _ _ name _; do row "$name" "REMOVED"; done
 grep '^[UN]' "$T/pkgs" | sort -t "$TAB" -k2,2r -k3,3 | sed "s/${TAB}${TAB}/${TAB}-${TAB}/" | while IFS="$TAB" read -r kind sec name old new; do
-  case "$kind" in N) v="$new  (new)" ;; *) v="$new  (now $old)" ;; esac
+  case "$kind" in N) v="+ $new" ;; *) v="$new  ← $old" ;; esac
   row "$name$([ "$sec" = S ] && echo ' !')" "$v"
 done
 [ -s "$T/flatpak" ] && while IFS="$TAB" read -r name v; do row "$name" "flatpak  $v"; done < "$T/flatpak"

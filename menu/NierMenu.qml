@@ -71,7 +71,7 @@ FocusScope {
     readonly property string winLabel: "Windows"
     readonly property string winHome: winLabel + "/Overview"
     readonly property var winPage: {
-        var subs = [{ name: "Overview", desc: "Every open window: click one to show it" }].concat(Windows.entries.map(e => ({ name: e.name, desc: "", id: e.id })))
+        var subs = [{ name: "Overview", desc: "Every open window: click one to show it" }].concat(Windows.entries.map(e => ({ name: e.name, desc: "", id: e.id, raw: true })))
         return { icon: "\uf2d2", label: winLabel, subtitle: "APPLICATION SWITCH / QUICK TRANSFER", purpose: "For moving between the open windows.", all: subs, subs: subs }
     }
     readonly property var pages: basePages.slice(0, -1).concat([winPage], basePages.slice(-1))
@@ -242,13 +242,13 @@ FocusScope {
         spacing: 10
         ChipButton {
             visible: Quickshell.screens.length > 1
-            text: "All Monitors"
+            text: Tr.t("All Monitors")
             selected: Registry.all
             onClicked: Session.setAll(!Registry.all)
         }
         ChipButton {
             visible: !root.pinned             // pinned over everything would lock the desktop
-            text: "Windows on the Right"
+            text: Tr.t("Windows on the Right")
             selected: root.side
             onClicked: root.setSide(!root.side)
         }
@@ -259,7 +259,7 @@ FocusScope {
         anchors.rightMargin: Theme.frameMargin + inset
         y: Theme.frameMargin + Theme.pad
         visible: !root.pinned || Quickshell.screens.length > 1 && !Registry.all
-        text: root.pinned ? "Other Monitor" : "Close"
+        text: root.pinned ? Tr.t("Other Monitor") : Tr.t("Close")
         onClicked: root.pinned ? root.nextMonitor() : root.close()
     }
 
@@ -366,9 +366,10 @@ FocusScope {
         onStepped: name => root.pane = root.current.label + "/" + name
         height: Math.max(0, root.bottomY - y)
         selectedName: root.pane.substring(root.pane.indexOf("/") + 1)
-        title: root.current.label.toUpperCase()
-        subtitle: root.current.subtitle
-        purpose: root.current.purpose
+        title: Tr.tab(root.current.label).toUpperCase()
+        beside: Tr.beside(root.current.label)
+        subtitle: Tr.t(root.current.subtitle)
+        purpose: Tr.t(root.current.purpose)
         items: root.current.subs
         hiddenItems: Registry.hiddenSubs(root.current.label, root.current.all)
         onMoved: (name, delta) => Registry.move(root.current.label, root.current.all, name, delta)
@@ -379,7 +380,7 @@ FocusScope {
         visible: root.current.label !== root.winLabel && !root.stacked
         x: (root.side ? root.frameX - 24 : root.width - Theme.frameMargin - inset) - width
         y: sub.y + 4
-        text: sub.arranging ? "Done" : "Arrange"
+        text: sub.arranging ? Tr.t("Done") : Tr.t("Arrange")
         selected: sub.arranging
         onClicked: sub.arranging = !sub.arranging
     }
@@ -393,6 +394,7 @@ FocusScope {
         width: root.stacked ? root.stackW : root.side ? 400 : Math.min(680, root.width - x - Theme.frameMargin - inset)
         height: root.bottomY - y
         name: root.pane.substring(root.pane.indexOf("/") + 1)
+        rawName: root.paneWindow !== ""
         spec: root.pane !== "" ? root.specOf(root.pane) : ({})
         onRestoreSub: key => Registry.restore(key)
         onRemoveSub: key => Registry.removeSub(key)
@@ -412,7 +414,7 @@ FocusScope {
         Rectangle { x: inset; y: 20; width: 10; height: 10; color: Theme.ink }
         Text {
             x: inset + 24; y: 14
-            text: sub.curName
+            text: root.current.label === root.winLabel && sub.curName !== "Overview" ? sub.curName : Tr.t(sub.curName)
             color: Theme.ink
             font.family: Theme.font; font.pixelSize: Theme.fontSize + 1; font.bold: true; font.letterSpacing: 1
         }
@@ -420,7 +422,7 @@ FocusScope {
             x: inset + 24; y: 34
             width: root.narrow ? 250 : 420
             elide: Text.ElideRight
-            text: sub.curDesc !== "" ? sub.curDesc : root.current.label === root.winLabel ? ((Windows.byName(sub.curName) || {}).title || "") : ""
+            text: sub.curDesc !== "" ? Tr.t(sub.curDesc) : root.current.label === root.winLabel ? ((Windows.byName(sub.curName) || {}).title || "") : ""
             color: Theme.inkSoft
             font.family: Theme.font; font.pixelSize: Theme.fontSize
         }
@@ -449,7 +451,7 @@ FocusScope {
                         color: Theme.ink
                         Text { id: hk; anchors.centerIn: parent; text: hint.modelData[0]; color: Theme.paper; font.family: Theme.font; font.pixelSize: Theme.smallFontSize }
                     }
-                    Text { anchors.verticalCenter: parent.verticalCenter; text: hint.modelData[1]; color: Theme.ink; font.family: Theme.font; font.pixelSize: Theme.smallFontSize; font.letterSpacing: 1 }
+                    Text { anchors.verticalCenter: parent.verticalCenter; text: Tr.t(hint.modelData[1]); color: Theme.ink; font.family: Theme.font; font.pixelSize: Theme.smallFontSize; font.letterSpacing: 1 }
                 }
             }
         }

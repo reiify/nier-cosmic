@@ -4,6 +4,7 @@
 #   all on|off               the menu on every monitor, or only on one
 #   side on|off              the menu beside the windows instead of over them
 #   dock on|off|show         the NieR dock instead of COSMIC's; show: bring it out over the windows for a moment
+#   lang <code>|system       language: en ru ja ko zh-Hans zh-Hant es it de, or that of the system
 #   pin on [monitor] | off   always on screen beside the windows, cannot be closed
 # With the dock or the pin on, it starts at login and comes back if it stops; otherwise the first command starts it.
 # NIER_SOFTWARE=1 draws without the graphics card.
@@ -16,6 +17,9 @@ running() { "$QS" -p "$CFG" ipc show >/dev/null 2>&1; }
 resident() { systemctl --user -q is-enabled $UNIT 2>/dev/null; }
 prepare() {
   t=$(gsettings get org.gnome.desktop.interface icon-theme 2>/dev/null | tr -d "'"); [ -n "$t" ] && export QS_ICON_THEME="$t"
+  # Chinese, Japanese and Korean write some signs differently: fonts are picked for the menu's language
+  case "$(sed -n 's/.*"lang":"\([^"]*\)".*/\1/p' "$B/data/menu.json" 2>/dev/null)" in
+    zh-Hans) export FC_LANG=zh-cn ;; zh-Hant) export FC_LANG=zh-tw ;; ja) export FC_LANG=ja ;; ko) export FC_LANG=ko ;; esac
   [ "${NIER_SOFTWARE:-0}" = 1 ] && export QT_QUICK_BACKEND=software; :
 }
 # wait until it answers, then pass the command on (it starts hidden, so a reload never brings it up by itself)
@@ -34,7 +38,7 @@ settle() {
     systemctl --user -q disable --now $UNIT; rm -f "$HOME/.config/systemd/user/$UNIT"; systemctl --user daemon-reload
   fi
 }
-usage() { sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
+usage() { sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
 onoff() { case "$1" in on|off) ;; *) usage ;; esac; }
 
 case "${1:-toggle}" in
@@ -42,6 +46,9 @@ case "${1:-toggle}" in
   toggle|open) if running; then answer "${1:-toggle}"; else start && answer open; fi ;;
   go) running || start; answer go "$2" ;;
   side|all) onoff "$2"; running || start; answer "$1" "$2" ;;
+  lang) case "$2" in en|ru|ja|ko|zh-Hans|zh-Hant|es|it|de|system) ;; *) usage ;; esac
+        running || start; answer lang "$2"; sleep 0.4
+        if resident; then systemctl --user restart $UNIT; else end; start; fi; answer go "Configuration/Menu Language" ;;
   close) running && answer close; exit 0 ;;
   status) if running; then call state; else echo "not running"; fi ;;
   dock) if [ "$2" = show ]; then running && answer peek; exit; fi; onoff "$2"; running || start; answer dock "$2" && python3 "$CFG/cosmic_dock.py" "$([ "$2" = on ] && echo off || echo on)" && settle ;;

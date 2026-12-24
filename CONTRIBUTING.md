@@ -12,6 +12,8 @@ To try a change: edit the files in `menu/`, run `menu/install.sh`; the running m
 - `menu/scripts/windows.py` talks to COSMIC about windows. It needs nothing but Python.
 - Programs are started through `Panes.host(...)`, so that they do not inherit the environment Quickshell needs.
 - An entry or button that needs a program which may be missing gets `need`.
+- Texts are English in the source and go through `Tr.t("...")`, or `Tr.row(...)` when a script prints them. `menu/i18n/check.py`
+  tells which translations are missing.
 - No pictures, sounds or fonts from the game.
 
 Before sending a change, run what the checks run: `sh -n` on the shell scripts and `python3 -m py_compile` on the Python files.

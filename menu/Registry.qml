@@ -14,6 +14,7 @@ QtObject {
     property bool side: false             // the menu stays and the windows fill the frame on its right
     property string screen: ""           // ... on this monitor
     property bool pinned: false           // always on screen, cannot be closed (nier-menu pin on|off); implies side
+    property string lang: ""             // language of the menu, "" = the system's (nier-menu lang)
     property bool all: false              // a menu on every monitor instead of one
     property bool dock: false             // the dock at the bottom of every monitor (nier-menu dock on|off)
     property var dockApps: []             // desktop entry ids kept in the dock
@@ -50,6 +51,7 @@ QtObject {
             screen = d.screen || ""
             pinned = d.pinned === true
             all = d.all === true
+            lang = d.lang || ""
             dock = d.dock === true
             dockApps = d.dockApps || []
         } catch (e) {}
@@ -58,7 +60,7 @@ QtObject {
     // written through the FileView itself: atomic, and in order (separate writer processes could finish out of order
     // and an older state would win). lastText makes the watcher ignore our own write.
     function save() {
-        lastText = JSON.stringify({ hidden: hidden, removed: removed, order: order, side: side, screen: screen, pinned: pinned, all: all, dock: dock, dockApps: dockApps })
+        lastText = JSON.stringify({ hidden: hidden, removed: removed, order: order, side: side, screen: screen, pinned: pinned, lang: lang, all: all, dock: dock, dockApps: dockApps })
         ownTexts = ownTexts.concat([lastText]).slice(-32)
         store.waitForJob()                  // a write still in progress would swallow this one (tested: quick ▲/▼ clicks)
         store.setText(lastText)
@@ -89,11 +91,8 @@ QtObject {
     function restoreSpec() {
         var keys = hidden.filter(k => !isRemoved(k))
         return {
-            rows: [["HIDDEN", keys.length === 0 ? "nothing: every sub-function is shown"
-                                                : keys.length + (keys.length === 1 ? " sub-function" : " sub-functions")]]
-                  .concat(keys.length > 0 ? [["CLICK", "restore    \u2212  remove for good"]] : []),
-            actions: keys.map(k => ({ label: "Restore " + k.substring(k.indexOf("/") + 1) + "  \u00b7  " + k.split("/")[0],
-                                      restoreKey: k, removeKey: k }))
+            rows: [["HIDDEN", keys.length === 0 ? "every entry is shown" : keys.length + (keys.length === 1 ? " entry" : " entries")]],
+            actions: keys.map(k => ({ label: Tr.t(k.substring(k.indexOf("/") + 1)) + "  \u00b7  " + Tr.tab(k.split("/")[0]), raw: true, restoreKey: k, removeKey: k }))
         }
     }
 

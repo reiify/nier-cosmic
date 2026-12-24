@@ -20,7 +20,7 @@ Item {
             id: name
             x: 12
             anchors.verticalCenter: parent.verticalCenter
-            text: root.front ? Windows.nameOf(root.front.id) : "No window"
+            text: root.front ? Windows.nameOf(root.front.id) : Tr.t("No window")
             color: Theme.paper
             font.family: Theme.font; font.pixelSize: Theme.fontSize; font.bold: true; font.letterSpacing: 1
         }
@@ -73,13 +73,13 @@ Item {
         spacing: 8
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: "NO SIGNAL"
+            text: Tr.t("NO SIGNAL")
             color: Theme.inkSoft
             font.family: Theme.font; font.pixelSize: Theme.fontSize + 3; font.letterSpacing: 4
         }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: "Open an application, or pick a window in the Windows tab"
+            text: Tr.t("Open an application, or pick a window in the Windows tab")
             color: Theme.inkSoft
             font.family: Theme.font; font.pixelSize: Theme.fontSize - 1
         }

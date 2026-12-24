@@ -41,12 +41,12 @@ PanelWindow {
         if (it.hovered) { hoverAt = it.mapToItem(all, it.width / 2, 0).x; hoverText = text; hoverItem = item }
         else if (item ? hoverItem === item : hoverText === text) { hoverText = ""; hoverItem = null }
     }
-    readonly property string line1: hoverItem ? hoverItem.name : hoverText !== "" ? hoverText : "Dock"
+    readonly property string line1: hoverItem ? hoverItem.name : hoverText !== "" ? Tr.t(hoverText) : Tr.t("Dock")
     readonly property string line2: {
-        if (hoverText !== "") return hoverText === "Menu" ? "Open the NieR menu" : "Every workspace at a glance"
-        if (!hoverItem) return "Select an application."
+        if (hoverText !== "") return hoverText === "Menu" ? Tr.t("Open the NieR menu") : Tr.t("Every workspace at a glance")
+        if (!hoverItem) return Tr.t("Select an application.")
         var n = DockModel.windowsOf(hoverItem.key).length
-        return n === 0 ? "Click to start" : n === 1 ? "1 window" : n + " windows"
+        return n === 0 ? Tr.t("Click to start") : Tr.row(n + (n === 1 ? " window" : " windows"))
     }
 
     Item {
@@ -142,10 +142,10 @@ PanelWindow {
                 if (!item) return []
                 var w = DockModel.windowsOf(item.key), out = []
                 w.slice(0, 4).forEach(x => out.push({ t: x.title !== "" ? x.title : item.name, run: () => Windows.send("activate", x.id) }))
-                if (item.entry) out.push({ t: w.length > 0 ? "New Window" : "Start", run: () => DockModel.start(item) })
-                out.push(kept ? { t: "Remove from Dock", run: () => DockModel.keep(item.key, false) } : { t: "Keep in Dock", run: () => DockModel.keep(item.key, true) })
-                if (kept) out.push({ t: "Move Left", stay: true, run: () => DockModel.move(item.key, -1) }, { t: "Move Right", stay: true, run: () => DockModel.move(item.key, 1) })
-                if (w.length > 0) out.push({ t: sure ? "Click again to close" : w.length > 1 ? "Close All Windows" : "Close Window", stay: !sure,
+                if (item.entry) out.push({ t: w.length > 0 ? Tr.t("New Window") : Tr.t("Start"), run: () => DockModel.start(item) })
+                out.push(kept ? { t: Tr.t("Remove from Dock"), run: () => DockModel.keep(item.key, false) } : { t: Tr.t("Keep in Dock"), run: () => DockModel.keep(item.key, true) })
+                if (kept) out.push({ t: Tr.t("Move Left"), stay: true, run: () => DockModel.move(item.key, -1) }, { t: Tr.t("Move Right"), stay: true, run: () => DockModel.move(item.key, 1) })
+                if (w.length > 0) out.push({ t: sure ? Tr.t("Click again to close") : w.length > 1 ? Tr.t("Close All Windows") : Tr.t("Close Window"), stay: !sure,
                                              run: () => { if (!sure) sure = true; else w.forEach(x => Windows.send("close", x.id)) } })
                 return out
             }

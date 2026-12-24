@@ -106,6 +106,8 @@ QtObject {
         "Configuration/Wallpaper": info("wallpaper", 0, { actions: need("fresco", [{ label: "Open Fresco", cmd: ["fresco"] }]).concat(page("Wallpaper Settings", "wallpaper")) }),
         "Configuration/Color Scheme": { rows: [["PAPER", String(Theme.paper)], ["PLATE", String(Theme.paperDark)], ["INK", String(Theme.ink)],
             ["INK SOFT", String(Theme.inkSoft)], ["ACCENT", String(Theme.accent)], ["FONT", Theme.font]] },
+        "Configuration/Menu Language": { rows: [["LANGUAGE", (Tr.languages.find(l => l[0] === Tr.lang) || ["", ""])[1]]],
+            actions: [{ label: "System Language", cmd: [Quickshell.shellPath("nier-menu"), "lang", "system"] }].concat(Tr.languages.map(l => ({ label: l[1], raw: true, cmd: [Quickshell.shellPath("nier-menu"), "lang", l[0]] }))) },
         "Configuration/Panel & Dock": { rows: [["DOCK", Registry.dock ? "NieR dock, on every monitor" : "COSMIC dock"]],
             actions: [{ label: Registry.dock ? "Use the COSMIC Dock" : "Use the NieR Dock", cmd: [Quickshell.shellPath("nier-menu"), "dock", Registry.dock ? "off" : "on"] }, page("Panel Settings", "panel"), page("Panel Applets", "panel-applet"), page("Dock Settings", "dock"), page("Dock Applets", "dock-applet")] },
         "Configuration/Font Manager": info("fonts", 0, { actions: [page("Font Settings", "appearance")] }),

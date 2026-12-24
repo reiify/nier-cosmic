@@ -20,6 +20,8 @@ with one command.
   terminal.
 - **Beside the windows.** The menu can stay on screen while maximized windows fill the frame on its right.
 - **Any number of monitors.** On the one in use, or on all of them.
+- **Nine languages.** English, Russian, Japanese, Korean, Chinese (simplified and traditional), Spanish, Italian and German;
+  the system's, or one you pick. In Japanese the tabs stay English, as in the game.
 - **Dock.** Kept and open apps, a list of windows on right click, all icons in the game's one warm tone. It gives way to
   windows and comes back when the pointer reaches the bottom edge.
 - **Theme.** Colours, fonts, terminal colours and a wallpaper for COSMIC itself. Your current look is saved first.
@@ -67,6 +69,7 @@ toggle | open | close | go "Tab/Name" | status | quit
 all on|off               the menu on every monitor, or only on one
 side on|off              the menu beside the windows instead of over them
 dock on|off|show         the NieR dock instead of COSMIC's
+lang <code>|system       en ru ja ko zh-Hans zh-Hant es it de, or the system's language
 pin on [monitor] | off   always on screen beside the windows, cannot be closed
 ```
 
@@ -87,7 +90,9 @@ This gives COSMIC its dock, launcher and shortcuts back, and the look it had if 
 - Only maximized windows fill the frame; COSMIC does not let other programs place windows freely.
 - That maximized windows follow the frame relies on how COSMIC 1.12 behaves. A COSMIC update may change it.
 - The Quickshell bundle is not updated by your system, but by running `./install.sh` of a newer version.
-- The interface is in English, and always light: it does not follow COSMIC's dark mode yet.
+- The menu and dock are always light, also when COSMIC is dark: the game has no other menu.
+- The translations were made by a language model, not by native speakers. Corrections are welcome, see
+  [menu/i18n](menu/i18n/README.md). `install.sh` and the terminal command speak English only.
 
 ## How it works
 

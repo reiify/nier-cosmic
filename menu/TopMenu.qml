@@ -17,7 +17,7 @@ Item {
     FontMetrics { id: fm; font.family: Theme.font; font.pixelSize: Theme.fontSize }
     function need(spacing, around) {
         return entries.reduce((sum, e) => {
-            var t = e.label.toUpperCase() + (badges[e.label] > 0 ? " (" + badges[e.label] + ")" : "")
+            var t = Tr.tab(e.label).toUpperCase() + (badges[e.label] > 0 ? " (" + badges[e.label] + ")" : "")
             return sum + around + fm.advanceWidth(t) + spacing * t.length
         }, 0)
     }
@@ -39,7 +39,7 @@ Item {
                 required property var modelData
                 required property int index
                 icon: modelData.icon
-                label: modelData.label
+                label: Tr.tab(modelData.label)
                 density: root.density
                 badge: root.badges[modelData.label] > 0 ? "(" + root.badges[modelData.label] + ")" : ""
                 selected: root.current === index

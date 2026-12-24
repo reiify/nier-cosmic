@@ -82,7 +82,8 @@ QtObject {
             { name: "Keybindings", desc: "Your own keyboard shortcuts" },
             { name: "Startup Apps", desc: "Programs started at login" },
             { name: "Default Apps", desc: "Which app opens what" },
-            { name: "Restore Functions", desc: "Bring back hidden sub-functions" } ] },
+            { name: "Menu Language", desc: "Language of this menu and the dock" },
+            { name: "Restore Functions", desc: "Bring back hidden entries" } ] },
         { icon: "\uf2db", label: "System", subtitle: "UNIT MANAGEMENT / HARDWARE CONTROL",
           purpose: "For controlling the physical machine and session.",
           subs: [
