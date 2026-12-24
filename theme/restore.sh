@@ -6,6 +6,7 @@ B="$(readlink -f "$HOME/.local/share/nier-cosmic/backup-original")"; C="$HOME/.c
 WALL=$(cat "$B/wallpaper-by" 2>/dev/null || echo fresco)
 parts="CosmicTheme.Light CosmicTheme.Light.Builder CosmicTheme.Dark CosmicTheme.Dark.Builder CosmicTk CosmicPanel.Panel CosmicPanel.Dock CosmicTerm CosmicTheme.Mode"
 [ "$WALL" = cosmic ] && parts="$parts CosmicBackground CosmicBackground.Light"
+[ "$WALL" = cosmic ] && [ -e "$B/dark-saved" ] && parts="$parts CosmicBackground.Dark"
 for d in $parts; do
   s="$B/cosmic/com.system76.$d"; t="$C/com.system76.$d"
   [ -d "$s" ] || { rm -rf "$t"; continue; }                                                   # there were no settings: the defaults

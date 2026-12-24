@@ -100,7 +100,8 @@ This gives COSMIC its dock, top panel, notifications, launcher and shortcuts bac
   gone after a restart of the menu. "Do not disturb" is the same switch as COSMIC's. If the menu does not run, nobody shows
   notifications; `nier-menu notify off` hands them back.
 - The Quickshell bundle is not updated by your system, but by running `./install.sh` of a newer version.
-- The menu and dock are always light, also when COSMIC is dark: the game has no other menu.
+- The theme, the menu and the dock are always light, also when COSMIC is switched to dark: the game has no other menu. Dark mode
+  then only tells other programs, browsers for example, to be dark.
 - The translations were made by a language model, not by native speakers. Corrections are welcome, see
   [menu/i18n](menu/i18n/README.md). `install.sh` and the terminal command speak English only.
 

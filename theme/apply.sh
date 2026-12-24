@@ -16,6 +16,12 @@ if [ ! -d "$B/cosmic" ]; then
   echo "$WALL" > "$B/wallpaper-by"
   echo "the current look is saved in $B"
 fi
+if [ ! -e "$B/dark-saved" ]; then           # versions up to 0.3.0 left dark mode alone: what it has now is the user's own
+  for d in CosmicTheme.Dark CosmicTheme.Dark.Builder CosmicBackground.Dark; do
+    rm -rf "$B/cosmic/com.system76.$d"; [ ! -d "$C/com.system76.$d" ] || cp -a "$C/com.system76.$d" "$B/cosmic/"
+  done
+  : > "$B/dark-saved"
+fi
 if [ "$SRC" != "$BASE" ]; then for f in nier-paper.ron nier-term.ron nier-paper-wallpaper.png apply.sh restore.sh; do cp "$SRC/$f" "$BASE/$f"; done; fi
 
 # COSMIC reads a setting as soon as its file changes: write it aside, then move it into place
@@ -23,6 +29,19 @@ put() { mkdir -p "$C/$1/v1"; printf '%s' "$3" > "$C/$1/v1/.$2.tmp"; mv "$C/$1/v1
 font() { printf '(\n    family: "%s",\n    weight: Normal,\n    stretch: Normal,\n    style: Normal,\n)' "$1"; }
 
 cosmic-settings appearance import "$BASE/nier-paper.ron"
+# Dark mode gets the very same theme, the game has no dark menu. Imported as a dark one it would get light buttons on light
+# ground, so the light one is copied. COSMIC stores only what differs from the system's light theme: the rest comes from there.
+in_dark_too() {
+  local l=com.system76.CosmicTheme.Light$1 d=com.system76.CosmicTheme.Dark$1 v k f keys
+  v=$(ls "$C/$l" | sort -V | tail -1)
+  keys=$( { ls "$C/$l/$v"; ls "/usr/share/cosmic/$l/$v" 2>/dev/null || true; } | sort -u)
+  mkdir -p "$C/$d/$v"
+  for k in $keys; do
+    f="$C/$l/$v/$k"; [ -f "$f" ] || f="/usr/share/cosmic/$l/$v/$k"
+    cmp -s "$f" "$C/$d/$v/$k" || { cp "$f" "$C/$d/$v/.$k.tmp"; mv "$C/$d/$v/.$k.tmp" "$C/$d/$v/$k"; }
+  done
+}
+in_dark_too .Builder; in_dark_too ""
 put com.system76.CosmicTheme.Mode is_dark false
 put com.system76.CosmicTk interface_font "$(font "JetBrainsMono Nerd Font")"       # the import does not carry fonts
 put com.system76.CosmicTk monospace_font "$(font "JetBrainsMono Nerd Font Mono")"
@@ -53,8 +72,8 @@ try:                                        # ask the running daemon to use it
     c.connect(os.environ["XDG_RUNTIME_DIR"] + "/fresco/control.sock"); c.sendall(b'{"cmd":"apply"}\n'); c.recv(300)
 except OSError: print("the wallpaper changes the next time Fresco starts")
 PY
-else
-  put com.system76.CosmicBackground all "(
+else for d in CosmicBackground CosmicBackground.Light CosmicBackground.Dark; do     # COSMIC 1.12 has one per mode, older ones only the first
+  put com.system76.$d all "(
     output: \"all\",
     source: Path(\"$BASE/nier-paper-wallpaper.png\"),
     filter_by_theme: false,
@@ -63,6 +82,6 @@ else
     scaling_mode: Zoom,
     sampling_method: Alphanumeric,
 )"
-  put com.system76.CosmicBackground same-on-all true
-fi
+  put com.system76.$d same-on-all true
+done; fi
 echo "the NieR look is on; back to the old one: $BASE/restore.sh"

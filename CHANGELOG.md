@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- The theme also covers COSMIC's dark mode, with the same colours; the dark look you had is saved with the rest
+- Fixed: on COSMIC 1.12 the wallpaper of the theme did not appear unless Fresco was running
+- To get both, run `./install.sh --menu --theme` again
+
 ## 0.3.0 - 2026-12-24
 
 - Notifications as cards in the style of the game's message windows, instead of COSMIC's: `nier-menu notify on`, or the entry
