@@ -19,10 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-The tabs, menu, search and information panel in menu/ are derived from
-NierProjectLinux (https://github.com/minthiex/NierProjectLinux), Copyright (c)
-2026 minthiex, MIT License. Its licence text is in
-menu/LICENSE-NierProjectLinux.

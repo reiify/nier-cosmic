@@ -1,0 +1,9 @@
+NieR for COSMIC
+
+The tabs, menu, search and information panel in menu/ are derived from
+NierProjectLinux (https://github.com/minthiex/NierProjectLinux), Copyright (c)
+2026 minthiex, MIT License. Its licence text is in
+menu/LICENSE-NierProjectLinux.
+
+The Quickshell bundle in the releases contains Quickshell and Qt under the LGPL-3.0;
+see the licenses folder in the archive.

@@ -97,7 +97,7 @@ look is based on is written down in [docs/references.md](docs/references.md).
 
 ## Credits and licence
 
-MIT, see [LICENSE](LICENSE). Tabs, menu, search and information panel are derived from
+MIT, see [LICENSE](LICENSE) and [NOTICE](NOTICE). Tabs, menu, search and information panel are derived from
 [NierProjectLinux](https://github.com/minthiex/NierProjectLinux) by minthiex (MIT), a shell for Hyprland.
 
 A fan project, not affiliated with or endorsed by Square Enix, PlatinumGames or System76. *NieR: Automata* is a trademark of

@@ -90,7 +90,7 @@ pin on [монитор] | off   всегда на экране рядом с о�
 
 ## Благодарности и лицензия
 
-MIT, см. [LICENSE](LICENSE). Вкладки, меню, поиск и информационная панель основаны на
+MIT, см. [LICENSE](LICENSE) и [NOTICE](NOTICE). Вкладки, меню, поиск и информационная панель основаны на
 [NierProjectLinux](https://github.com/minthiex/NierProjectLinux) от minthiex (MIT), оболочке для Hyprland.
 
 Фанатский проект, не связан со Square Enix, PlatinumGames и System76 и не одобрен ими. *NieR: Automata* — товарный знак Square
