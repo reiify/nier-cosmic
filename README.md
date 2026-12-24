@@ -1,0 +1,105 @@
+# NieR for COSMIC
+
+A launcher menu, a dock and a theme for the [COSMIC desktop](https://system76.com/cosmic), in the style of the menu
+screens of *NieR: Automata*. COSMIC stays what it is: this runs on top of it, for your user only, and comes off again
+with one command.
+
+[Русский](README.ru.md)
+
+![The menu over everything](docs/screenshots/menu.png)
+
+| Beside the windows | The dock |
+|---|---|
+| ![The menu with a window in its frame](docs/screenshots/side.png) | ![The dock](docs/screenshots/dock.png) |
+
+## What it does
+
+- **Menu.** Ten tabs with your applications by category, files, network, sound, power, updates, COSMIC's settings pages and
+  the open windows. Entries that need a program you do not have are left out.
+- **Search.** Start typing: applications, entries, windows. `12*(3+4)` and `10 km to mi` calculate, `> command` runs in a
+  terminal.
+- **Beside the windows.** The menu can stay on screen while maximized windows fill the frame on its right.
+- **Any number of monitors.** On the one in use, or on all of them.
+- **Dock.** Kept and open apps, a list of windows on right click, all icons in the game's one warm tone. It gives way to
+  windows and comes back when the pointer reaches the bottom edge.
+- **Theme.** Colours, fonts, terminal colours and a wallpaper for COSMIC itself. Your current look is saved first.
+
+## Requirements
+
+- COSMIC. Made and tested on **Pop!_OS 24.04 with COSMIC 1.12**; other distributions with COSMIC should work but are untested.
+- Python 3, and [JetBrainsMono Nerd Font](https://github.com/ryanoasis/nerd-fonts) (the installer offers to download it).
+- [Quickshell](https://quickshell.org) 0.3 or newer. If your distribution has none, as Pop!_OS and Ubuntu 24.04, the
+  installer offers to download a bundle made for this project (26 MB, 98 MB unpacked, x86_64). It holds Quickshell
+  and the parts of Qt it needs, goes into your home folder and is built by [packaging/](packaging/).
+- Any monitor from 1280 × 720, counted after scaling. On small ones tabs shrink to their signs, and beside the windows the
+  list and the panel take turns.
+- In use: about 190 MB of memory, next to no processor time.
+
+## Install
+
+```sh
+git clone https://github.com/reiify/nier-cosmic.git
+cd nier-cosmic
+./install.sh
+```
+
+It asks before each part: dock, shortcuts, theme. `./install.sh --all` takes everything without asking,
+`./install.sh --help` lists the rest. It never needs your password. Run it again to update.
+
+## Use
+
+| Key | |
+|---|---|
+| <kbd>Super</kbd>+<kbd>N</kbd> | open and close (and <kbd>Super</kbd>, if you chose so) |
+| <kbd>←</kbd> <kbd>→</kbd> / <kbd>↑</kbd> <kbd>↓</kbd> | tabs / entries |
+| <kbd>Enter</kbd> | to the buttons of an entry, then press one |
+| <kbd>Esc</kbd> | back, then close |
+| any letter | search |
+
+**All Monitors** and **Windows on the Right** are switches at the top right of the menu. **Arrange** hides and orders entries.
+In the dock a click starts an app or brings its window forward, the middle button opens a new window, the right button shows
+its windows and keeps or removes it.
+
+The same from a terminal, with `~/.local/share/nier-cosmic/menu/nier-menu`:
+
+```
+toggle | open | close | go "Tab/Name" | status | quit
+all on|off               the menu on every monitor, or only on one
+side on|off              the menu beside the windows instead of over them
+dock on|off|show         the NieR dock instead of COSMIC's
+pin on [monitor] | off   always on screen beside the windows, cannot be closed
+```
+
+## Uninstall
+
+```sh
+./uninstall.sh
+```
+
+This gives COSMIC its dock, launcher and shortcuts back, and the look it had if you want. Your tasks and settings stay in
+`~/.local/share/nier-cosmic/data`.
+
+## Good to know
+
+- Nothing is sent anywhere. The update page asks Flatpak and Snap for updates, as those programs do themselves.
+- The update page only looks. Its buttons open a terminal, where `apt` and `flatpak` ask before they change anything.
+  Among system packages only `apt` is supported.
+- Only maximized windows fill the frame; COSMIC does not let other programs place windows freely.
+- That maximized windows follow the frame relies on how COSMIC 1.12 behaves. A COSMIC update may change it.
+- The Quickshell bundle is not updated by your system, but by running `./install.sh` of a newer version.
+- The interface is in English, and always light: it does not follow COSMIC's dark mode yet.
+
+## How it works
+
+The interface is QML on Quickshell. `menu/scripts/windows.py` lists and controls windows by speaking COSMIC's Wayland
+protocols directly, in plain Python. For the frame, the menu reserves the edges of the monitor as a panel would. What the
+look is based on is written down in [docs/references.md](docs/references.md).
+
+## Credits and licence
+
+MIT, see [LICENSE](LICENSE). Tabs, menu, search and information panel are derived from
+[NierProjectLinux](https://github.com/minthiex/NierProjectLinux) by minthiex (MIT), a shell for Hyprland.
+
+A fan project, not affiliated with or endorsed by Square Enix, PlatinumGames or System76. *NieR: Automata* is a trademark of
+Square Enix. No pictures, sounds or fonts from the game are included; the wallpaper and the backgrounds are drawn by
+`theme/make_wallpaper.py`.

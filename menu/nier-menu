@@ -1,0 +1,52 @@
+#!/bin/sh
+# NieR menu and dock for COSMIC.  usage: nier-menu [command]
+#   toggle (default) | open | close | go "Tab/Name" | status | quit
+#   all on|off               the menu on every monitor, or only on one
+#   side on|off              the menu beside the windows instead of over them
+#   dock on|off|show         the NieR dock instead of COSMIC's; show: bring it out over the windows for a moment
+#   pin on [monitor] | off   always on screen beside the windows, cannot be closed
+# With the dock or the pin on, it starts at login and comes back if it stops; otherwise the first command starts it.
+# NIER_SOFTWARE=1 draws without the graphics card.
+B="$HOME/.local/share/nier-cosmic"; CFG="$B/menu"; UNIT=nier-menu.service
+# the bundled Quickshell, or the one of the distribution
+if [ -x "$B/quickshell/bin/quickshell" ]; then QS="$B/quickshell/bin/quickshell"; else QS=$(command -v quickshell || command -v qs); fi
+[ -n "$QS" ] || { echo "Quickshell was not found; see the README" >&2; exit 1; }
+call() { "$QS" -p "$CFG" ipc call menu "$@"; }
+running() { "$QS" -p "$CFG" ipc show >/dev/null 2>&1; }
+resident() { systemctl --user -q is-enabled $UNIT 2>/dev/null; }
+prepare() {
+  t=$(gsettings get org.gnome.desktop.interface icon-theme 2>/dev/null | tr -d "'"); [ -n "$t" ] && export QS_ICON_THEME="$t"
+  [ "${NIER_SOFTWARE:-0}" = 1 ] && export QT_QUICK_BACKEND=software; :
+}
+# wait until it answers, then pass the command on (it starts hidden, so a reload never brings it up by itself)
+answer() { n=0; while [ $n -lt 40 ]; do call "$@" >/dev/null 2>&1 && return 0; n=$((n+1)); sleep 0.1; done; echo "the menu did not answer" >&2; return 1; }
+start() { if resident; then systemctl --user start $UNIT; else (prepare; "$QS" -p "$CFG" --no-duplicate --daemonize) >/dev/null; fi; }
+# end a copy that is not run by the service, and wait: a new one started too early takes itself for a duplicate
+end() { "$QS" -p "$CFG" kill >/dev/null 2>&1; n=0; while running && [ $n -lt 30 ]; do n=$((n+1)); sleep 0.1; done; }
+# a login service while something of it is always on screen
+settle() {
+  sleep 0.4                                                                     # data/menu.json is written
+  if grep -qE '"(pinned|dock)":true' "$B/data/menu.json" 2>/dev/null; then
+    resident && return
+    end; mkdir -p "$HOME/.config/systemd/user"; cp "$CFG/$UNIT" "$HOME/.config/systemd/user/"
+    systemctl --user daemon-reload; systemctl --user -q enable --now $UNIT; answer state
+  elif resident; then
+    systemctl --user -q disable --now $UNIT; rm -f "$HOME/.config/systemd/user/$UNIT"; systemctl --user daemon-reload
+  fi
+}
+usage() { sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
+onoff() { case "$1" in on|off) ;; *) usage ;; esac; }
+
+case "${1:-toggle}" in
+  run) prepare; exec "$QS" -p "$CFG" --no-duplicate ;;                          # for the service
+  toggle|open) if running; then answer "${1:-toggle}"; else start && answer open; fi ;;
+  go) running || start; answer go "$2" ;;
+  side|all) onoff "$2"; running || start; answer "$1" "$2" ;;
+  close) running && answer close; exit 0 ;;
+  status) if running; then call state; else echo "not running"; fi ;;
+  dock) if [ "$2" = show ]; then running && answer peek; exit; fi; onoff "$2"; running || start; answer dock "$2" && python3 "$CFG/cosmic_dock.py" "$([ "$2" = on ] && echo off || echo on)" && settle ;;
+  pin) onoff "$2"; running || start; answer pin "$2" "${3:-}" && settle ;;
+  quit) if grep -q '"pinned":true' "$B/data/menu.json" 2>/dev/null && resident; then echo "the menu is pinned; first: nier-menu pin off" >&2; exit 1; fi
+        if resident; then systemctl --user stop $UNIT; elif running; then end; else echo "not running"; fi ;;
+  *) usage ;;
+esac

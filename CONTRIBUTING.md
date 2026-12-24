@@ -1,0 +1,17 @@
+# Contributing
+
+Reports and changes are welcome. For a problem, please say which distribution and COSMIC version you use
+(`cosmic-settings --version`, `cosmic-comp --version` or your package manager), how many monitors, and add the output of
+`journalctl --user -u nier-menu.service -n 50`.
+
+To try a change: edit the files in `menu/`, run `menu/install.sh`; the running menu reloads by itself.
+
+- `menu/Pages.qml` holds the tabs and entries, `menu/Panes.qml` what each entry shows and its buttons.
+- `menu/scripts/` prints the rows of the panels: `key<TAB>value[<TAB>percent[<TAB>click command]]`. Text that comes from
+  outside goes through `row`, and through `q` when it ends up in a click command.
+- `menu/scripts/windows.py` talks to COSMIC about windows. It needs nothing but Python.
+- Programs are started through `Panes.host(...)`, so that they do not inherit the environment Quickshell needs.
+- An entry or button that needs a program which may be missing gets `need`.
+- No pictures, sounds or fonts from the game.
+
+Before sending a change, run what the checks run: `sh -n` on the shell scripts and `python3 -m py_compile` on the Python files.

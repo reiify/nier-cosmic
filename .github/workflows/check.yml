@@ -1,0 +1,17 @@
+name: check
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  scripts:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: shell scripts parse
+        run: |
+          for f in install.sh uninstall.sh packaging/build.sh menu/install.sh menu/remove.sh menu/nier-menu menu/scripts/*.sh; do sh -n "$f"; done
+          for f in theme/*.sh packaging/bundle.sh; do bash -n "$f"; done
+      - name: shellcheck, errors only
+        run: shellcheck -S error install.sh uninstall.sh packaging/*.sh menu/install.sh menu/remove.sh menu/nier-menu menu/scripts/*.sh theme/*.sh
+      - name: python compiles
+        run: python3 -m py_compile menu/*.py menu/scripts/*.py theme/*.py

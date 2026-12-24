@@ -1,0 +1,6 @@
+# The one Quickshell bundle install.sh accepts; made by packaging/build.sh, see packaging/README.md
+ARCHIVE=quickshell-0.3.2-qt6.12.1-1-x86_64.tar.xz
+SHA256=31f49db5ea9f8ebb1a52b0e213bc8aaf43832c078c0c1fd3556e86af8a0f3a87
+SIZE="26 MB"
+UNPACKED="98 MB"
+URL=https://github.com/reiify/nier-cosmic/releases/download/quickshell-0.3.2-1
