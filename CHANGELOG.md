@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 - 2026-12-24
 
 - A lock screen in the same style, in place of COSMIC's: `nier-menu lock on`, or Logout, Lock Unit. Off by default. It comes up at
   the same moments as COSMIC's, also before the computer sleeps; if it fails, COSMIC's takes the lock over without opening it
