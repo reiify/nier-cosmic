@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- French, as the tenth language
+
 ## 0.5.0 - 2026-12-24
 
 - A login screen in the same style, in place of COSMIC's: `sudo login/install.sh`, on its own because it is for the whole

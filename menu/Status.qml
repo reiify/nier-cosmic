@@ -44,7 +44,7 @@ QtObject {
     function changeVolume(up) { Quickshell.execDetached(Panes.host(["wpctl", "set-volume", "-l", "1", "@DEFAULT_AUDIO_SINK@", up ? "2%+" : "2%-"])) }
     // the date as each language writes it
     function day(date) {
-        return date.toLocaleDateString(Tr.locale, ({ en: "ddd, MMMM d", de: "ddd, d. MMMM", es: "ddd, d 'de' MMMM", ja: "M月d日 (ddd)", ko: "M월 d일 (ddd)",
+        return date.toLocaleDateString(Tr.locale, ({ en: "ddd, MMMM d", de: "ddd, d. MMMM", es: "ddd, d 'de' MMMM", fr: "ddd d MMMM", ja: "M月d日 (ddd)", ko: "M월 d일 (ddd)",
                                                      "zh-Hans": "M月d日 ddd", "zh-Hant": "M月d日 ddd" })[Tr.lang] || "ddd, d MMMM")
     }
 

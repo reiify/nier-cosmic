@@ -7,7 +7,7 @@
 #   panel on|off             COSMIC's top panel; without it the tray is in the menu and there are no applets
 #   notify on|off            NieR cards for notifications instead of COSMIC's, and a list of them in the menu
 #   clip [on|off]            open the history of what was copied; on|off: keep one, and open it with Super+V
-#   lang <code>|system       language: en ru ja ko zh-Hans zh-Hant es it de, or that of the system
+#   lang <code>|system       language: en ru ja ko zh-Hans zh-Hant es fr it de, or that of the system
 #   pin on [monitor] | off   always on screen beside the windows, cannot be closed
 # With the dock, the notifications, the clipboard history or the pin on, it starts at login and comes back if it stops; otherwise the first command starts it.
 # NIER_SOFTWARE=1 draws without the graphics card.
@@ -50,7 +50,7 @@ case "${1:-toggle}" in
   toggle|open) if running; then answer "${1:-toggle}"; else start && answer open; fi ;;
   go) running || start; answer go "$2" ;;
   side|all) onoff "$2"; running || start; answer "$1" "$2" ;;
-  lang) case "$2" in en|ru|ja|ko|zh-Hans|zh-Hant|es|it|de|system) ;; *) usage ;; esac
+  lang) case "$2" in en|ru|ja|ko|zh-Hans|zh-Hant|es|fr|it|de|system) ;; *) usage ;; esac
         running || start; answer lang "$2"; sleep 0.4
         if resident; then systemctl --user restart $UNIT; else end; start; fi; answer go "Configuration/Menu Language" ;;
   close) running && answer close; exit 0 ;;

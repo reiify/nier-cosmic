@@ -8,7 +8,7 @@ import QtQuick
 QtObject {
     id: root
     readonly property var languages: [["en", "English"], ["ru", "Русский"], ["ja", "日本語"], ["ko", "한국어"], ["zh-Hans", "简体中文"], ["zh-Hant", "繁體中文"],
-                                      ["es", "Español"], ["it", "Italiano"], ["de", "Deutsch"]]
+                                      ["es", "Español"], ["fr", "Français"], ["it", "Italiano"], ["de", "Deutsch"]]
     readonly property string system: pick(Quickshell.env("NIER_LANG") || Quickshell.env("LC_ALL") || Quickshell.env("LC_MESSAGES") || Quickshell.env("LANG") || "")
     readonly property string lang: Registry.lang !== "" ? Registry.lang : system
     readonly property var locale: Qt.locale(({ "zh-Hans": "zh_CN", "zh-Hant": "zh_TW" })[lang] || lang)

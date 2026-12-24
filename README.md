@@ -23,8 +23,8 @@ with one command.
   terminal.
 - **Beside the windows.** The menu can stay on screen while maximized windows fill the frame on its right.
 - **Any number of monitors.** On the one in use, or on all of them.
-- **Nine languages.** English, Russian, Japanese, Korean, Chinese (simplified and traditional), Spanish, Italian and German;
-  the system's, or one you pick. In Japanese the tabs stay English, as in the game.
+- **Ten languages.** English, Russian, Japanese, Korean, Chinese (simplified and traditional), Spanish, French, Italian and
+  German; the system's, or one you pick. In Japanese the tabs stay English, as in the game.
 - **Dock.** Kept and open apps, a list of windows on right click, all icons in the game's one warm tone. It gives way to
   windows and to the menu beside them, and comes back when the pointer reaches the bottom edge.
 - **Notifications.** Cards like the game's message windows instead of COSMIC's, with the buttons the programs offer, and a
@@ -84,7 +84,7 @@ dock on|off|show         the NieR dock instead of COSMIC's
 panel on|off             COSMIC's top panel
 notify on|off            NieR cards for notifications instead of COSMIC's
 clip [on|off]            open the clipboard history; keep one or not
-lang <code>|system       en ru ja ko zh-Hans zh-Hant es it de, or the system's language
+lang <code>|system       en ru ja ko zh-Hans zh-Hant es fr it de, or the system's language
 pin on [monitor] | off   always on screen beside the windows, cannot be closed
 ```
 
