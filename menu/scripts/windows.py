@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Open windows of COSMIC: list them and act on them. Speaks the Wayland protocol directly, needs only Python.
+"""Open windows of COSMIC: list them and act on them. Needs only Python.
 
 windows.py list    prints the windows once
 windows.py watch   prints one JSON line at every change and reads commands from stdin, one per line:
@@ -11,72 +11,33 @@ windows.py watch   prints one JSON line at every change and reads commands from 
 Protocols: ext-foreign-toplevel-list-v1, cosmic-toplevel-info v3, cosmic-toplevel-management v4, ext-workspace-v1,
 cosmic-keyboard-layout v1.
 """
-import json, os, selectors, socket, struct, sys, time
+import json, os, selectors, struct, sys, time
+sys.dont_write_bytecode = True; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))      # -I leaves this folder out
+from wire import Wire
 
 STATES = ("maximized", "minimized", "activated", "fullscreen", "sticky")
 WANTED = {"wl_seat": 1, "wl_output": 4, "ext_foreign_toplevel_list_v1": 1, "zcosmic_toplevel_info_v1": 3,
           "zcosmic_toplevel_manager_v1": 4, "ext_workspace_manager_v1": 1, "zcosmic_keyboard_layout_manager_v1": 1}
 
 
-class Args:
-    """Reads the arguments of one event."""
-    def __init__(self, data): self.d, self.p = data, 0
-    def u(self): v = struct.unpack_from("<I", self.d, self.p)[0]; self.p += 4; return v
-    def i(self): v = struct.unpack_from("<i", self.d, self.p)[0]; self.p += 4; return v
-    def raw(self): n = self.u(); v = self.d[self.p:self.p + n]; self.p += (n + 3) & ~3; return v
-    def s(self): return self.raw().rstrip(b"\0").decode("utf-8", "replace")
-
-
-class Client:
+class Client(Wire):
     def __init__(self):
-        path = os.environ.get("WAYLAND_DISPLAY", "wayland-0")
-        self.sock = socket.socket(socket.AF_UNIX)
-        self.sock.connect(path if path.startswith("/") else os.path.join(os.environ["XDG_RUNTIME_DIR"], path))
-        self.next_id, self.buf, self.dirty, self.clock = 2, b"", False, 0
-        self.kind = {1: "wl_display"}      # object id -> interface
-        self.bound = {}                    # interface -> object id (the single ones)
+        super().__init__()
+        self.dirty, self.clock = False, 0
         self.outputs = {}                  # object id -> {"name", "global"}
         self.windows = {}                  # ext handle -> window
         self.by_cosmic = {}                # cosmic handle -> window
         self.groups = {}                   # workspace group -> {"outputs": set, "spaces": set}
         self.spaces = {}                   # workspace -> state bits
-        self.synced = set()
         self.keyboard, self.layout = 0, -1   # the object that knows the keyboard layout, and which one it is
-        self.registry = self.new("wl_registry"); self.send(1, 1, self.registry)
-        self.roundtrip()                   # globals
+        self.start()                       # globals
         for need in ("ext_foreign_toplevel_list_v1", "zcosmic_toplevel_info_v1", "zcosmic_toplevel_manager_v1", "wl_seat"):
             if need not in self.bound: raise SystemExit("this desktop does not offer " + need)
         self.roundtrip(); self.roundtrip()  # windows, then their details
 
-    # ---- wire ----
-    def new(self, kind): n = self.next_id; self.next_id += 1; self.kind[n] = kind; return n
-    def send(self, obj, op, *args):
-        b = b""
-        for a in args:
-            if isinstance(a, str): e = a.encode() + b"\0"; b += struct.pack("<I", len(e)) + e + b"\0" * (-len(e) % 4)
-            else: b += struct.pack("<I", a)
-        self.sock.sendall(struct.pack("<II", obj, (len(b) + 8) << 16 | op) + b)
-    def roundtrip(self):
-        cb = self.new("wl_callback"); self.send(1, 0, cb)
-        while cb not in self.synced: self.read()
-    def read(self):
-        data = self.sock.recv(65536)
-        if not data: raise SystemExit("the compositor closed the connection")
-        self.buf += data
-        while len(self.buf) >= 8:
-            obj, x = struct.unpack_from("<II", self.buf); n = x >> 16
-            if n < 8: raise SystemExit("broken message")
-            if len(self.buf) < n: break
-            body, self.buf = self.buf[8:n], self.buf[n:]
-            self.event(obj, self.kind.get(obj, ""), x & 0xffff, Args(body))
-
     # ---- events ----
     def event(self, obj, kind, op, a):
-        if kind == "wl_display":
-            if op == 0: who, code, msg = a.u(), a.u(), a.s(); raise SystemExit("protocol error %s %d: %s" % (self.kind.get(who), code, msg))
-            if op == 1: self.kind.pop(a.u(), None)
-        elif kind == "wl_callback": self.synced.add(obj)
-        elif kind == "wl_registry":
+        if kind == "wl_registry":
             name = a.u()
             if op == 0:
                 iface, ver = a.s(), a.u()

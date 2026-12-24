@@ -29,6 +29,8 @@ with one command.
   windows and comes back when the pointer reaches the bottom edge.
 - **Notifications.** Cards like the game's message windows instead of COSMIC's, with the buttons the programs offer, and a
   list of the missed ones in the menu under Communication.
+- **Clipboard history.** <kbd>Super</kbd>+<kbd>V</kbd> lists the last 50 things you copied: text, files, pictures. Pick one and
+  it is in the clipboard again.
 - **Theme.** Colours, fonts, terminal colours and a wallpaper for COSMIC itself. Your current look is saved first.
 
 ## Requirements
@@ -50,7 +52,7 @@ cd nier-cosmic
 ./install.sh
 ```
 
-It asks before each part: dock, notifications, shortcuts, theme. `./install.sh --all` takes everything without asking,
+It asks before each part: dock, notifications, clipboard history, shortcuts, theme. `./install.sh --all` takes everything without asking,
 `./install.sh --help` lists the rest. It never needs your password. Run it again to update.
 
 ## Use
@@ -62,6 +64,7 @@ It asks before each part: dock, notifications, shortcuts, theme. `./install.sh -
 | <kbd>Enter</kbd> | to the buttons of an entry, then press one |
 | <kbd>Esc</kbd> | back, then close |
 | any letter | search |
+| <kbd>Super</kbd>+<kbd>V</kbd> | clipboard history, if you chose it; <kbd>Delete</kbd> takes an entry out |
 
 **All Monitors** and **Windows on the Right** are switches at the top right of the menu. **Arrange** hides and orders entries.
 In the dock a click starts an app or brings its window forward, the middle button opens a new window, the right button shows
@@ -76,6 +79,7 @@ side on|off              the menu beside the windows instead of over them
 dock on|off|show         the NieR dock instead of COSMIC's
 panel on|off             COSMIC's top panel
 notify on|off            NieR cards for notifications instead of COSMIC's
+clip [on|off]            open the clipboard history; keep one or not
 lang <code>|system       en ru ja ko zh-Hans zh-Hant es it de, or the system's language
 pin on [monitor] | off   always on screen beside the windows, cannot be closed
 ```
@@ -96,12 +100,16 @@ This gives COSMIC its dock, top panel, notifications, launcher and shortcuts bac
   Among system packages only `apt` is supported.
 - Only maximized windows fill the frame; COSMIC does not let other programs place windows freely.
 - That maximized windows follow the frame relies on how COSMIC 1.12 behaves. A COSMIC update may change it.
-- `nier-menu panel off` takes COSMIC's top panel away, also from Configuration, Panel & Dock. With it go the tray icons
-  and every applet, also those that a shortcut opens. The installer does not offer it.
+- `nier-menu panel off` takes COSMIC's top panel away, also from Configuration, Panel & Dock. With it goes every
+  applet, also those that a shortcut opens. The tray moves into the menu, to Console, Background Apps: a click opens the
+  program, the arrow or a right click its menu. The first time this takes up to two minutes, until COSMIC's own tray service
+  has ended. The installer does not offer it.
 - With the NieR notifications COSMIC's panel restarts once when they are turned on or off and at every login: COSMIC's own
   service has to let go of them first. The bell in the panel stays empty meanwhile. The list is kept in memory only and is
   gone after a restart of the menu. "Do not disturb" is the same switch as COSMIC's. If the menu does not run, nobody shows
   notifications; `nier-menu notify off` hands them back.
+- The clipboard history is in memory only and gone after a restart of the menu. What a password manager marks as secret stays
+  out of it; not every program marks it. A shortcut that had Super+V comes back with `nier-menu clip off`.
 - The Quickshell bundle is not updated by your system, but by running `./install.sh` of a newer version.
 - The theme, the menu and the dock are always light, also when COSMIC is switched to dark: the game has no other menu. Dark mode
   then only tells other programs, browsers for example, to be dark.

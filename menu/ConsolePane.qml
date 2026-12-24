@@ -1,6 +1,8 @@
 import Quickshell
 import Quickshell.Io
+import Quickshell.Widgets
 import QtQuick
+import QtQuick.Effects
 
 // Right-hand panel for a sub-function: dark title bar, key / value rows (optional
 // percent bars, optional click command), an optional text field and action buttons.
@@ -15,7 +17,9 @@ Item {
     property var liveRows: null      // rows that follow something on their own (the open windows) instead of a script
     readonly property var shownRows: liveRows !== null ? liveRows : rows
     signal windowAction(string action, string id)
-    readonly property var actions: spec.actions ? spec.actions : []
+    property var liveActions: null   // the same for the buttons (the tray)
+    readonly property var actions: liveActions !== null ? liveActions : spec.actions ? spec.actions : []
+    onActionsChanged: if (cursor >= actions.length) cursor = actions.length - 1
     readonly property bool hasInput: spec.input !== undefined
     readonly property int rowH: 28
     readonly property bool slim: width < 380
@@ -38,6 +42,9 @@ Item {
         var b = buttons.itemAt(cursor)
         if (b) { if (b.y < acts.contentY) acts.contentY = b.y; else if (b.y + b.height > acts.contentY + acts.height) acts.contentY = b.y + b.height - acts.height }
     }
+    // the arrow of a button, with the right arrow key; false: it has none
+    function moreCursor() { var a = actions[cursor]; if (!a || !a.more) return false; a.more(); cursor = 0; return true }
+    function cutCursor() { var a = actions[cursor]; if (a && a.cut) a.cut() }         // Delete
     function activateCursor() { var b = cursor >= 0 ? buttons.itemAt(cursor) : null; if (b) b.trigger() }
 
     // clicking the result itself refreshes it (rows with their own click command, buttons and the text field keep theirs)
@@ -448,9 +455,11 @@ Item {
                         readonly property bool lit: hit.containsMouse || armed || rmArmed || root.cursor === index
                         width: actCol.width
                         height: 28
+                        opacity: modelData.off ? 0.5 : 1
 
                         function trigger() {
                             var a = btn.modelData
+                            if (a.off) return
                             if (a.confirm && !btn.armed) { btn.armed = true; disarm.restart(); return }
                             btn.armed = false
                             if (a.quitMenu) root.quitMenu()
@@ -473,17 +482,32 @@ Item {
                             Behavior on width { NumberAnimation { duration: Theme.hoverMs; easing.type: Easing.OutCubic } }
                         }
                         Rectangle {
+                            visible: !pic.visible
                             x: 10
                             anchors.verticalCenter: parent.verticalCenter
                             width: 10; height: 10
                             color: btn.lit ? Theme.paper : Theme.ink
                         }
+                        // the icon of a program in the tray, on a dark square and in the one tone, as in the dock
+                        Rectangle {
+                            id: pic
+                            readonly property string from: btn.modelData.tray !== undefined ? Tray.source(btn.modelData.tray) : btn.modelData.thumb ? "file://" + btn.modelData.thumb : ""
+                            visible: from !== ""
+                            x: 4
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 22; height: 22
+                            color: btn.lit ? Theme.panel : Theme.ink
+                            IconImage { id: glyph; visible: false; anchors.centerIn: parent; implicitSize: btn.modelData.thumb ? 20 : 16; source: pic.from; asynchronous: true }
+                            MultiEffect { anchors.fill: glyph; source: glyph; colorization: 1; colorizationColor: "#efe2b6"; contrast: 0.25; brightness: btn.lit ? -0.35 : 0.16 }
+                        }
                         Text {
-                            x: 30
+                            x: pic.visible ? 34 : 30
                             anchors.verticalCenter: parent.verticalCenter
                             readonly property string label: btn.modelData.raw || btn.modelData.entry ? btn.modelData.label : Tr.t(btn.modelData.label)
-                            width: parent.width - x - 8
-                            fontSizeMode: Text.HorizontalFit; minimumPixelSize: 9
+                            width: parent.width - x - (btn.modelData.more || btn.modelData.cut ? 32 : 8)
+                            fontSizeMode: btn.modelData.cut ? Text.FixedSize : Text.HorizontalFit; minimumPixelSize: 9
+                            elide: Text.ElideRight
+                            textFormat: Text.PlainText
                             text: btn.rmArmed ? Tr.t("Remove for good?  Click \u2212 again to confirm") : btn.armed ? Tr.t("Click again to confirm:") + "  " + label : label
                             color: btn.lit ? Theme.paper : Theme.ink
                             font.family: Theme.font
@@ -494,10 +518,24 @@ Item {
                         MouseArea {
                             id: hit
                             anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: btn.trigger()
+                            hoverEnabled: !btn.modelData.off
+                            cursorShape: btn.modelData.off ? Qt.ArrowCursor : Qt.PointingHandCursor
+                            acceptedButtons: btn.modelData.more ? Qt.LeftButton | Qt.RightButton : Qt.LeftButton
+                            onClicked: mouse => mouse.button === Qt.RightButton ? btn.modelData.more() : btn.trigger()
                             onExited: if (btn.armed) disarm.restart()
+                        }
+                        // the arrow: what else there is (the menu of a program in the tray, a submenu); or a "-" that takes it out
+                        Rectangle {
+                            visible: btn.modelData.more !== undefined || btn.modelData.cut !== undefined
+                            anchors.right: parent.right
+                            anchors.rightMargin: 6
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 18; height: 18
+                            color: arrow.containsMouse ? Theme.paper : "transparent"
+                            border.width: 1
+                            border.color: btn.lit || arrow.containsMouse ? Theme.paper : Theme.ink
+                            Text { anchors.centerIn: parent; text: btn.modelData.cut ? "\u2212" : "\u203a"; color: arrow.containsMouse ? Theme.ink : btn.lit ? Theme.paper : Theme.ink; font.family: Theme.font; font.pixelSize: Theme.fontSize }
+                            MouseArea { id: arrow; anchors.fill: parent; anchors.margins: -4; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: btn.modelData.cut ? btn.modelData.cut() : btn.modelData.more() }
                         }
                         // "-": take a registered application out of this list / remove a hidden sub-function for good
                         Rectangle {

@@ -47,6 +47,19 @@ QtObject {
         function onValuesChanged() { Qt.callLater(root.rebuild) }
     }
 
+    // Programs cannot raise themselves without a token that only the clicked surface could give them. So the menu brings the
+    // window forward, a moment later, unless the program has just done it. names: ids or names it may be known by
+    function raise(names) { later.names = names.filter(n => n !== ""); later.restart() }
+    property var later: Timer {
+        property var names: []
+        interval: 250
+        onTriggered: {
+            var ids = names.map(n => root.entryOf(n) || root.entryOf(n.replace(/\.desktop$/, ""))).filter(e => e).map(e => e.id), low = names.map(n => n.toLowerCase())
+            var mine = Windows.list.filter(w => ids.indexOf(root.keyOf(w.app)) >= 0 || low.indexOf(Windows.appName(w.app).toLowerCase()) >= 0)
+            if (mine.length > 0 && !mine.some(w => w.activated)) Windows.send("activate", mine.reduce((x, y) => y.used > x.used ? y : x).id)
+        }
+    }
+
     function store(list) { Registry.dockApps = list; Registry.save() }
     function keep(key, on) { var l = kept.map(keyOf).filter(k => k !== key); store(on ? l.concat([key]) : l) }
     function move(key, d) {

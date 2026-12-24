@@ -64,7 +64,7 @@ FocusScope {
     // ---- menus -------------------------------------------------------------------------
     // a sub-function that only lists apps of some categories is left out while there are none
     readonly property var basePages: Pages.list.map(p => {
-        var all = p.subs.filter(s => (!s.need || Panes.have[s.need]) && (!s.cat || Panes.appsOf(s.cat, s.not).length > 0) && !((pinned || Registry.dock || Registry.notify) && s.name === "Close Interface"))
+        var all = p.subs.filter(s => (!s.need || Panes.have[s.need]) && (!s.cat || Panes.appsOf(s.cat, s.not).length > 0) && !((pinned || Registry.dock || Registry.notify || Registry.clip) && s.name === "Close Interface"))
         return { icon: p.icon, label: p.label, subtitle: p.subtitle, purpose: p.purpose, all: all, subs: Registry.arrange(p.label, all) }
     })
     // the open windows: a tab of its own just before Logout
@@ -141,8 +141,28 @@ FocusScope {
     }
     onPaneChanged: {
         inActions = false
+        if (pane !== Tray.page && Session.views.every(v => v.menu.pane !== Tray.page)) Tray.close()
         var hit = pane.indexOf(winLabel + "/") === 0 && winPage ? winPage.subs.filter(s => winLabel + "/" + s.name === pane)[0] : undefined
         paneWindow = hit && hit.id ? hit.id : ""
+    }
+    // Super+V: the clipboard history with the newest entry selected, and away again
+    function showClips() {
+        if (shown && pane === Clips.page && inActions && activeFocus) { afterPick(); return }
+        if (side && frame.front && frame.front.fullscreen) Windows.send("unfullscreen", frame.front.id)
+        Session.open()
+        goTo(Clips.page)
+        inActions = true; cpane.cursor = 0
+        keys.forceActiveFocus()
+        if (side) keyboardWanted()
+    }
+    function afterPick() { if (side) { rest(); toWindow() } else Session.hide() }
+    Connections {
+        target: Clips
+        function onPicked() { if (root.shown && Session.current() === root) root.afterPick() }
+    }
+    Connections {
+        target: Tray
+        function onLeft() { if (root.shown && root.pane === Tray.page && Session.current() === root) cpane.launched() }
     }
     Connections {
         target: Registry
@@ -163,12 +183,15 @@ FocusScope {
             root.touched = true
             event.accepted = true
             if (event.key === Qt.Key_Escape) {
-                if (root.inActions || root.drill) root.leaveActions(); else root.close()
+                if (root.pane === Tray.page && Tray.open !== 0) { Tray.back(); cpane.cursor = root.inActions ? 0 : -1 }
+                else if (root.inActions || root.drill) root.leaveActions(); else root.close()
             } else if (event.key === Qt.Key_Left || event.key === Qt.Key_Backtab) {
-                if (root.inActions || root.drill) root.leaveActions(); else root.page = (root.page + root.pages.length - 1) % root.pages.length
+                if (root.pane === Tray.page && Tray.open !== 0) { Tray.back(); cpane.cursor = root.inActions ? 0 : -1 }
+                else if (root.inActions || root.drill) root.leaveActions(); else root.page = (root.page + root.pages.length - 1) % root.pages.length
             } else if (event.key === Qt.Key_Right || event.key === Qt.Key_Tab) {
-                if (!root.inActions) root.page = (root.page + 1) % root.pages.length
+                if (root.inActions) cpane.moreCursor(); else root.page = (root.page + 1) % root.pages.length
             } else if (event.key === Qt.Key_Up) root.inActions ? cpane.moveCursor(-1) : sub.step(-1)
+            else if (event.key === Qt.Key_Delete && root.inActions) cpane.cutCursor()
             else if (event.key === Qt.Key_Down) root.inActions ? cpane.moveCursor(1) : sub.step(1)
             else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                 if (root.inActions) cpane.activateCursor()
@@ -408,7 +431,9 @@ FocusScope {
         onRestoreSub: key => Registry.restore(key)
         onRemoveSub: key => Registry.removeSub(key)
         onHideSub: Registry.hide(root.pane)
-        liveRows: root.pane.indexOf(root.winLabel + "/") === 0 ? root.windowRows() : null
+        liveRows: root.pane.indexOf(root.winLabel + "/") === 0 ? root.windowRows() : root.pane === Tray.page && Tray.wanted ? Tray.rows
+                : root.pane === Clips.page && Registry.clip ? Clips.rows : null
+        liveActions: root.pane === Tray.page && Tray.wanted ? Tray.actions : root.pane === Clips.page && Registry.clip ? Clips.actions : null
         onWindowAction: (action, id) => root.windowAction(action, id)
         onLaunched: { root.claimUntil = Date.now() + 8000; if (!root.side) root.close() }
         onQuitMenu: root.quitRequested()

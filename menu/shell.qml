@@ -41,6 +41,9 @@ ShellRoot {
         function all(on: string): void { Session.setAll(on === "on") }
         function dock(on: string): void { Registry.dock = on === "on"; Registry.save() }
         function notify(on: string): void { Registry.notify = on === "on"; Registry.save() }
+        function clip(on: string): void { Registry.clip = on === "on"; Registry.save() }
+        function clips(): void { Session.current().showClips() }
+        function tray(on: string): void { Tray.held = on !== "on" }
         function lang(code: string): void { Registry.lang = code === "system" ? "" : code; Registry.save() }
         function peek(): void { Session.peekDock() }
         function keyboard(output: string): void { Session.keyOutput = output }

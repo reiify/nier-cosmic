@@ -18,6 +18,7 @@ QtObject {
     property bool all: false              // a menu on every monitor instead of one
     property bool dock: false             // the dock at the bottom of every monitor (nier-menu dock on|off)
     property bool notify: false           // NieR cards for notifications instead of COSMIC's (nier-menu notify on|off)
+    property bool clip: false             // a history of what was copied (nier-menu clip on|off)
     property var dockApps: []             // desktop entry ids kept in the dock
 
     // COSMIC's own top panel (nier-menu panel on|off). Its list is the truth: the panel can also be switched in COSMIC's settings
@@ -66,6 +67,7 @@ QtObject {
             lang = d.lang || ""
             dock = d.dock === true
             notify = d.notify === true
+            clip = d.clip === true
             dockApps = d.dockApps || []
         } catch (e) {}
     }
@@ -73,7 +75,7 @@ QtObject {
     // written through the FileView itself: atomic, and in order (separate writer processes could finish out of order
     // and an older state would win). lastText makes the watcher ignore our own write.
     function save() {
-        lastText = JSON.stringify({ hidden: hidden, removed: removed, order: order, side: side, screen: screen, pinned: pinned, lang: lang, all: all, dock: dock, notify: notify, dockApps: dockApps })
+        lastText = JSON.stringify({ hidden: hidden, removed: removed, order: order, side: side, screen: screen, pinned: pinned, lang: lang, all: all, dock: dock, notify: notify, clip: clip, dockApps: dockApps })
         ownTexts = ownTexts.concat([lastText]).slice(-32)
         store.waitForJob()                  // a write still in progress would swallow this one (tested: quick ▲/▼ clicks)
         store.setText(lastText)

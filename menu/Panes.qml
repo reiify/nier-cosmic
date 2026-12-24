@@ -10,7 +10,8 @@ import QtQuick
 //  input         : { placeholder, cmd }   Enter runs cmd + [text]
 //  notices       : show the list of notifications
 //  actions       : { label, cmd, term?, quiet?, confirm? } | { label, page } (COSMIC Settings page) | { label, entry } (app)
-//                  | { label, call } (a function of the menu)
+//                  | { label, call, more?, cut?, off?, tray?, thumb? } (functions of the menu: a click, its arrow, its "-"; off: only
+//                    to read; tray: id of the program whose icon it shows; thumb: a picture's file)
 QtObject {
     id: root
     readonly property string home: Quickshell.env("HOME")
@@ -77,6 +78,8 @@ QtObject {
             actions: [{ label: "Open Terminal", cmd: ["cosmic-term"] }, { label: "Open Root Terminal", cmd: ["sudo", "-i"], term: true }] },
         "Console/System Monitor": { script: "monitor.sh", interval: 2000, actions: [{ label: "Open System Monitor", cmd: ["cosmic-monitor"] }] },
         "Console/Process Manager": { script: "processes.sh", interval: 3000 },
+        // the rows and buttons come from Tray while COSMIC's panel is away
+        "Console/Background Apps": { rows: [["SHOWN BY", "COSMIC"]] },
         // rows: shown until the script answers. Everything that changes the system runs in a terminal, where apt and
         // Flatpak list what they will do and ask; snap does not ask, so its button does
         "Console/Update Manager": { script: "updates.sh", interval: 0, rows: [["CHECKING", "apt, Flatpak, Snap ..."]], actions: need("apt-get", [
@@ -94,6 +97,8 @@ QtObject {
         "Archive/Videos": dir("@VIDEOS"),
         "Archive/Music": dir("@MUSIC"),
         "Archive/Recent Files": info("recent", 0),
+        // the rows and buttons come from Clips while the history is on
+        "Archive/Clipboard": { rows: [["HISTORY", "off"]], actions: [{ label: "Turn On the History", cmd: [Quickshell.shellPath("nier-menu"), "clip", "on"] }] },
         "Archive/Compressed Files": info("compressed", 0),
         "Archive/External Storage": info("external", 10000),
         "Archive/Trash": info("trash", 0, { actions: [{ label: "Open Trash", cmd: ["cosmic-files", "--trash"] }] }),

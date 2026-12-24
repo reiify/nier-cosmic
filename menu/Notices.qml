@@ -49,21 +49,9 @@ QtObject {
         var open = key === ""
         if (open && n.actions.some(a => a[0] === "default")) key = "default"
         if (key !== "") send({ do: "action", id: id, key: key }); else send({ do: "close", id: id, why: 2 })
-        if (open || key === "default") { raise.n = n; raise.restart() }
+        if (open || key === "default") DockModel.raise(n.entry !== "" ? [n.entry] : [n.app])
         if (n.resident && key !== "") hide(id); else drop(id)
     }
-    // Programs cannot raise themselves without a token that only the clicked surface could give them. So the menu does
-    // it, a moment later, unless the program has just brought a window up.
-    property var raise: Timer {
-        property var n: null
-        interval: 250
-        onTriggered: {
-            var e = n.entry !== "" ? root.entryOf(n.entry) : null
-            var mine = Windows.list.filter(w => e ? DockModel.keyOf(w.app) === e.id : n.app !== "" && Windows.appName(w.app).toLowerCase() === n.app.toLowerCase())
-            if (mine.length > 0 && !mine.some(w => w.activated)) Windows.send("activate", mine.reduce((x, y) => y.used > x.used ? y : x).id)
-        }
-    }
-
     // ---- cards ----
     function at(id) { for (var i = 0; i < cards.count; i++) if (cards.get(i).nid === id) return i; return -1 }
     function hide(id) { var i = at(id); if (i >= 0) cards.setProperty(i, "going", true) }       // the card leaves, then calls gone

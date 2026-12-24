@@ -1,4 +1,4 @@
-# Written by "nier-menu dock on", "notify on" and "pin on": starts with the desktop and comes back if it ever stops.
+# Written by "nier-menu dock on", "notify on", "clip on" and "pin on": starts with the desktop and comes back if it ever stops.
 [Unit]
 Description=NieR menu and dock for COSMIC
 PartOf=graphical-session.target

@@ -4,11 +4,12 @@
 #   all on|off               the menu on every monitor, or only on one
 #   side on|off              the menu beside the windows instead of over them
 #   dock on|off|show         the NieR dock instead of COSMIC's; show: bring it out over the windows for a moment
-#   panel on|off             COSMIC's top panel; without it there are no tray icons and no applets
+#   panel on|off             COSMIC's top panel; without it the tray is in the menu and there are no applets
 #   notify on|off            NieR cards for notifications instead of COSMIC's, and a list of them in the menu
+#   clip [on|off]            open the history of what was copied; on|off: keep one, and open it with Super+V
 #   lang <code>|system       language: en ru ja ko zh-Hans zh-Hant es it de, or that of the system
 #   pin on [monitor] | off   always on screen beside the windows, cannot be closed
-# With the dock, the notifications or the pin on, it starts at login and comes back if it stops; otherwise the first command starts it.
+# With the dock, the notifications, the clipboard history or the pin on, it starts at login and comes back if it stops; otherwise the first command starts it.
 # NIER_SOFTWARE=1 draws without the graphics card.
 B="$HOME/.local/share/nier-cosmic"; CFG="$B/menu"; UNIT=nier-menu.service
 # the bundled Quickshell, or the one of the distribution
@@ -32,7 +33,7 @@ end() { "$QS" -p "$CFG" kill >/dev/null 2>&1; n=0; while running && [ $n -lt 30 
 # a login service while something of it is always on screen
 settle() {
   sleep 0.4                                                                     # data/menu.json is written
-  if grep -qE '"(pinned|dock|notify)":true' "$B/data/menu.json" 2>/dev/null; then
+  if grep -qE '"(pinned|dock|notify|clip)":true' "$B/data/menu.json" 2>/dev/null; then
     resident && return
     end; mkdir -p "$HOME/.config/systemd/user"; cp "$CFG/$UNIT" "$HOME/.config/systemd/user/"
     systemctl --user daemon-reload; systemctl --user -q enable --now $UNIT; answer state
@@ -40,7 +41,7 @@ settle() {
     systemctl --user -q disable --now $UNIT; rm -f "$HOME/.config/systemd/user/$UNIT"; systemctl --user daemon-reload
   fi
 }
-usage() { sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
+usage() { sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
 give_back() { python3 -I "$CFG/scripts/notify.py" restore; }                    # the notifications, to COSMIC
 onoff() { case "$1" in on|off) ;; *) usage ;; esac; }
 
@@ -55,11 +56,16 @@ case "${1:-toggle}" in
   close) running && answer close; exit 0 ;;
   status) if running; then call state; else echo "not running"; fi ;;
   dock) if [ "$2" = show ]; then running && answer peek; exit; fi; onoff "$2"; running || start; answer dock "$2" && python3 "$CFG/cosmic_dock.py" "$([ "$2" = on ] && echo off || echo on)" && settle ;;
-  panel) onoff "$2"; python3 "$CFG/cosmic_dock.py" panel "$2" ;;
+  panel) onoff "$2"
+         # COSMIC's tray service gives up when ours still has its place, so ours goes first
+         if [ "$2" = on ] && running; then answer tray off; sleep 0.3; fi
+         python3 "$CFG/cosmic_dock.py" panel "$2" ;;
   notify) onoff "$2"; running || start
           if [ "$2" = on ]; then answer notify on || exit 1
           else answer notify off || sed -i 's/"notify":true/"notify":false/' "$B/data/menu.json"; give_back; fi      # also when the menu cannot run
           settle ;;
+  clip) if [ -z "${2:-}" ]; then running || start; answer clips; exit; fi
+        onoff "$2"; running || start; answer clip "$2" && python3 "$CFG/shortcut.py" clip "$2"; settle ;;
   pin) onoff "$2"; running || start; answer pin "$2" "${3:-}" && settle ;;
   quit) if grep -q '"pinned":true' "$B/data/menu.json" 2>/dev/null && resident; then echo "the menu is pinned; first: nier-menu pin off" >&2; exit 1; fi
         if resident; then systemctl --user stop $UNIT; elif running; then end; else echo "not running"; fi

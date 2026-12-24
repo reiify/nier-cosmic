@@ -5,6 +5,12 @@
 - Status line in the menu, beside the clock: keyboard layout (a click switches it), network, volume (the wheel changes it),
   battery, and in red when a program uses the microphone or a camera
 - The dock shows time, keyboard layout, date and battery instead of "Select an application"
+- The tray in the menu while COSMIC's top panel is away: Console, Background Apps, with the programs' own menus; their number is
+  in the status line
+- A clipboard history, opened with Super+V: Archive, Clipboard. In memory only, off by default (`nier-menu clip on`); what a
+  password manager marks as secret stays out of it
+- Fixed: the list kept its first entry marked when the open page was another one
+- Fixed: without the top panel, but with COSMIC's dock, the menu beside the windows stood too low
 - The page Microphone names the programs that use the microphone or a camera
 
 ## 0.3.1 - 2026-12-24

@@ -71,8 +71,10 @@ Scope {
         anchors { top: true; bottom: true; left: true; right: true }
         function measure() {
             if (!screen || height <= 0 || width >= screen.width) return        // the edges are not reserved yet
-            panelTop = Math.max(0, screen.height - height - edges.top - edges.bottom)
+            // without the panel what is missing is the COSMIC dock at the bottom
+            panelTop = Registry.panel ? Math.max(0, screen.height - height - edges.top - edges.bottom) : 0
         }
+        Connections { target: Registry; function onPanelChanged() { settle.restart() } }
         onHeightChanged: settle.restart()
         onWidthChanged: settle.restart()
         Timer { id: settle; interval: 60; onTriggered: probe.measure() }

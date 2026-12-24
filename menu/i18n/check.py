@@ -20,7 +20,7 @@ add("line under a tab's title, capitals", [un(x) for x in re.findall(r"subtitle:
 add("second line under a tab's title", [un(x) for x in re.findall(r"purpose: " + Q, pages + nier)])
 add("entries of the list on the left, at most about 22 letters", [un(x) for x in re.findall(r"name: " + Q, pages)] + ["Overview"])
 add("description of an entry, one line at the bottom, at most about 50 letters", [un(x) for x in re.findall(r"desc: " + Q, pages + nier)])
-add("buttons, at most about 40 letters", [un(x) for x in re.findall(r"(?:label: |quiet\(|page\(|hold\(|sure\()" + Q, panes)] + [un(x) for x in re.findall(r"act\(" + Q, nier)] + ["Use the COSMIC Dock", "Use the NieR Dock", "Do Not Disturb", "Show New Ones Again", "Hide the Top Panel", "Show the Top Panel"])
+add("buttons, at most about 40 letters", [un(x) for x in re.findall(r"(?:label: |quiet\(|page\(|hold\(|sure\()" + Q, panes)] + [un(x) for x in re.findall(r"act\(" + Q, nier)] + ["Use the COSMIC Dock", "Use the NieR Dock", "Do Not Disturb", "Show New Ones Again", "Hide the Top Panel", "Show the Top Panel", "Turn Off the History"])
 add("placeholder of a text field", [un(x) for x in re.findall(r"placeholder: " + Q, panes)])
 code = "".join(f.read_text(encoding="utf-8") for f in sorted(menu.glob("*.qml")))
 add("interface", [un(x) for x in re.findall(r"Tr\.t\(" + Q + r"\)", code)] + re.findall(r'\["[^"]*", "([A-Z]+)"\]', nier) + ["WINDOW", "CLOSE", "Menu", "Workspaces"])
@@ -28,7 +28,7 @@ add("state of a window", ["active", "minimized", "full screen", "maximized", "ot
 
 rows = []
 for block in re.findall(r"rows: \[(\[.*?\])\]", panes): rows += [un(x) for x in re.findall(Q, block)]
-rows += re.findall(r'\["([A-Z][A-Z ]+)", ', nier) + ["NO OPEN WINDOWS", "NO NOTIFICATIONS", "HIDDEN"]
+rows += re.findall(r'\["([A-Z][A-Z ]+)", ', nier) + ["NO OPEN WINDOWS", "NO NOTIFICATIONS", "NO BACKGROUND APPS", "NOTHING COPIED YET", "NOT AVAILABLE", "HIDDEN"]
 sh = "".join(f.read_text(encoding="utf-8") for f in sorted((menu / "scripts").glob("*.sh")))
 for k, v in re.findall(r'\brow "([^"$]+)"(?: "([^"$]*)")?', sh): rows += [k, v]
 rows += re.findall(r"printf '([A-Z][A-Z /]+)\\t", sh) + [x.strip() for x in re.findall(r'print "( *[A-Z][A-Z .]+)\\t', sh)]

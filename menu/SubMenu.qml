@@ -47,7 +47,7 @@ Item {
     readonly property int rowH: 32
     readonly property int rowGap: 12
 
-    onItemsChanged: cur = 0
+    onItemsChanged: { cur = 0; Qt.callLater(restoreCursor) }       // the same page may still be open
 
     implicitWidth: rowW + 26
     implicitHeight: view.y + list.height
