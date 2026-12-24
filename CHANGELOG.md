@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.1 - 2026-12-24
 
 - The theme also covers COSMIC's dark mode, with the same colours; the dark look you had is saved with the rest
 - Fixed: on COSMIC 1.12 the wallpaper of the theme did not appear unless Fresco was running
