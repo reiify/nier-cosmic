@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 - 2026-12-24
 
 - A login screen in the same style, in place of COSMIC's: `sudo login/install.sh`, on its own because it is for the whole
   computer. Users, session, keyboard layout, restart and shut down; COSMIC's own login screen comes up with F8 and whenever this
